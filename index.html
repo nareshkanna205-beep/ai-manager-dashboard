@@ -247,7 +247,9 @@
       <div class="sub" id="goalEstimate" style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid var(--line);margin-bottom:8px">
         Calculating videos needed at 10 Shorts/day...
       </div>
-      <div class="sub"><b>Instagram India Milestones:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).</div>
+      <div class="sub" id="igGoalLine" style="padding:8px 10px;border-radius:10px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.28);color:#fbcfe8">
+        <b>Instagram India Goals:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).
+      </div>
     </div>
 
     <div class="card">
@@ -554,21 +556,30 @@
         ? 'Synced ' + new Date(s.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         : 'Ready to sync';
 
-      // Monetization Goal Tracker (live channel stats + estimates)
+      // Monetization Goal Tracker (live YT + IG stats + exact remaining!)
       const cs = s.analytics?.channel_stats || {};
+      const igs = s.analytics?.ig_stats || {};
       const subs = cs.subscribers ?? 0;
       const totViews = cs.total_channel_views ?? s.analytics?.total_views ?? 0;
+      const ytVideosTot = cs.total_channel_videos ?? s.published_count ?? 0;
       const avgViews = Math.max(500, Math.round(totViews / Math.max(1, s.published_count || 1)));
-      document.getElementById('subNow').textContent = subs.toLocaleString();
-      document.getElementById('subBar').style.width = Math.min(100, (subs / 1000) * 100).toFixed(1) + '%';
-      document.getElementById('view90Now').textContent = totViews.toLocaleString();
-      document.getElementById('viewBar').style.width = Math.min(100, (totViews / 10000000) * 100).toFixed(2) + '%';
+      const remSubs = Math.max(0, 1000 - subs);
       const remViews = Math.max(0, 10000000 - totViews);
+      document.getElementById('subNow').textContent = `${subs.toLocaleString()} (${remSubs.toLocaleString()} left)`;
+      document.getElementById('subBar').style.width = Math.min(100, (subs / 1000) * 100).toFixed(1) + '%';
+      document.getElementById('view90Now').textContent = `${totViews.toLocaleString()} (${remViews.toLocaleString()} left)`;
+      document.getElementById('viewBar').style.width = Math.min(100, (totViews / 10000000) * 100).toFixed(2) + '%';
       const vidsNeeded = Math.ceil(remViews / avgViews);
       const estDays = Math.ceil(vidsNeeded / Math.max(1, ytL));
       document.getElementById('goalEstimate').innerHTML =
-        `<b>At ~${avgViews.toLocaleString()} avg views/Short:</b> ~<b>${vidsNeeded.toLocaleString()}</b> Shorts needed (~${estDays} days at ${ytL}/day) for 10M views.<br>` +
-        `<span class="sub">Viral shortcut: 2–3 viral Shorts (1M+ views) cuts this drastically!</span>`;
+        `<b>YouTube Studio Videos:</b> ${ytVideosTot.toLocaleString()} total · <b>${remSubs.toLocaleString()} subs</b> &amp; <b>${remViews.toLocaleString()} views</b> left for 10M!<br>` +
+        `<span class="sub">At ~${avgViews.toLocaleString()} avg views/Short: ~${vidsNeeded.toLocaleString()} Shorts (~${estDays}d at ${ytL}/day). Viral Shorts speed this up!</span>`;
+
+      const igF = igs.followers ?? null;
+      const igM = igs.media_count ?? null;
+      document.getElementById('igGoalLine').innerHTML = igF !== null
+        ? `<b>IG Studio (@${igs.username || 'account'}):</b> ${igF.toLocaleString()} followers · ${igM} Reels · <b>${Math.max(0, 500 - igF)} left</b> for Gifts, <b>${Math.max(0, 1000 - igF)} left</b> for Brand Deals.`
+        : `<b>Instagram Studio:</b> Connect Meta keys in GitHub Secrets for live follower &amp; Reel counts (500 = Gifts · 1,000+ = Brand Deals · 10,000 = Subs).`;
 
       document.getElementById('totalViewsChip').textContent = `${totViews.toLocaleString()} views`;
       const strat = s.daily_strategy;
