@@ -233,6 +233,25 @@
 
     <div class="card">
       <div class="section-title">
+        <span>💰 Monetization Goals (YT &amp; IG)</span>
+        <span class="sub" id="yppTierLbl">YPP Tracker</span>
+      </div>
+      <div class="sub" style="margin-bottom:8px;color:#e2e8f0">
+        <b>YouTube Subs:</b> <span id="subNow">0</span> / 1,000 <span class="sub">(500 = Fan Funding)</span>
+        <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:4px"><div id="subBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#10b981)"></div></div>
+      </div>
+      <div class="sub" style="margin-bottom:8px;color:#e2e8f0">
+        <b>YouTube Shorts Views (90d):</b> <span id="view90Now">0</span> / 10M <span class="sub">(3M = Tier 1 · Feb 2027 new = 20M)</span>
+        <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:4px"><div id="viewBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff3b5c,#f59e0b)"></div></div>
+      </div>
+      <div class="sub" id="goalEstimate" style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid var(--line);margin-bottom:8px">
+        Calculating videos needed at 10 Shorts/day...
+      </div>
+      <div class="sub"><b>Instagram India Milestones:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
         <span>🧠 Gemini Daily Coach</span>
         <span class="sub" id="totalViewsChip">0 total views</span>
       </div>
@@ -268,7 +287,8 @@
       </div>
       <form class="chat-bar" onsubmit="event.preventDefault(); sendChat(document.getElementById('chatInput').value);">
         <button type="button" class="mic-btn" id="micBtn" title="Speak to Gemini" onclick="toggleVoice()">🎙</button>
-        <input id="chatInput" placeholder="Ask Gemini anything or say 'pause'..." autocomplete="off" />
+        <button type="button" class="mic-btn" id="spkBtn" title="Gemini Voice Reply ON/OFF" onclick="toggleSpeak()">🔊</button>
+        <input id="chatInput" placeholder="Talk to Gemini..." autocomplete="off" />
         <button type="submit" class="btn-grad">Send</button>
       </form>
       <div class="sub" id="geminiModeNote" style="margin-top:6px;text-align:center"></div>
@@ -277,6 +297,21 @@
 
   <!-- TAB 3: QUEUE -->
   <main id="tab-queue">
+    <div class="card">
+      <div class="section-title"><span>📤 AI Studio Drop-Zone (Upload Any Video)</span><span class="sub">Auto-Edit + BGM + Thumb</span></div>
+      <div id="dropZone" onclick="document.getElementById('filePicker').click()"
+           ondragover="event.preventDefault(); this.style.borderColor='#7c3aed'"
+           ondragleave="this.style.borderColor='rgba(148,163,184,0.3)'"
+           ondrop="event.preventDefault(); handleDropFile(event.dataTransfer.files[0])"
+           style="border:2px dashed rgba(148,163,184,0.3);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:rgba(15,23,42,0.4)">
+        <div style="font-size:24px;margin-bottom:4px">🎬</div>
+        <div style="font-size:13px;font-weight:700">Tap or Drag Video Here (≤ 25 MB)</div>
+        <div class="sub">Uploads to <code>YT-NP/inbox</code> → AI edits, adds BGM, thumbnail &amp; publishes!</div>
+        <input id="filePicker" type="file" accept="video/mp4,video/quicktime" style="display:none" onchange="handleDropFile(this.files[0])" />
+      </div>
+      <div id="uploadMsg" class="sub" style="margin-top:8px"></div>
+    </div>
+
     <div class="card">
       <div class="section-title"><span>🎬 Top AI-Ranked Upcoming Queue</span><span class="sub" id="queueCountLbl"></span></div>
       <input id="queueSearch" placeholder="Filter by category or filename..." oninput="renderQueue()" style="width:100%;margin-bottom:10px" />
@@ -336,6 +371,33 @@
     const RUN_HOURS_IST = [8, 11, 14, 18, 21];
     let STATE = { status: null, config: null, configSha: null, chatHistory: [] };
     let recog = null;
+    let voiceReplyOn = localStorage.getItem('ai_mgr_speak') !== '0';
+
+    function updateSpeakBtn() {
+      const b = document.getElementById('spkBtn');
+      if (!b) return;
+      b.textContent = voiceReplyOn ? '🔊' : '🔇';
+      b.style.opacity = voiceReplyOn ? '1' : '0.55';
+    }
+
+    function toggleSpeak() {
+      voiceReplyOn = !voiceReplyOn;
+      localStorage.setItem('ai_mgr_speak', voiceReplyOn ? '1' : '0');
+      updateSpeakBtn();
+      if (!voiceReplyOn && window.speechSynthesis) window.speechSynthesis.cancel();
+      toast(voiceReplyOn ? 'Gemini voice reply ON' : 'Gemini voice reply OFF');
+    }
+
+    function speakText(text) {
+      if (!voiceReplyOn || !window.speechSynthesis || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/[*#_`]/g, '').slice(0, 420));
+        u.lang = 'en-IN';
+        u.rate = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -455,9 +517,15 @@
       const c = STATE.config || {};
       const paused = c.paused ?? s.paused ?? true;
 
+      const { token } = getAuth();
       const pill = document.getElementById('statusPill');
-      pill.className = 'status-chip ' + (paused ? 'paused' : 'live');
-      document.getElementById('statusText').textContent = paused ? 'PAUSED' : 'LIVE';
+      if (!token && !STATE.status) {
+        pill.className = 'status-chip paused';
+        document.getElementById('statusText').textContent = 'CONNECT';
+      } else {
+        pill.className = 'status-chip ' + (paused ? 'paused' : 'live');
+        document.getElementById('statusText').textContent = paused ? 'PAUSED' : 'LIVE';
+      }
 
       const btn = document.getElementById('togglePauseBtn');
       btn.textContent = paused ? '▶ Start Daily' : '⏸ Pause';
@@ -486,7 +554,23 @@
         ? 'Synced ' + new Date(s.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         : 'Ready to sync';
 
-      document.getElementById('totalViewsChip').textContent = `${s.analytics?.total_views ?? 0} views`;
+      // Monetization Goal Tracker (live channel stats + estimates)
+      const cs = s.analytics?.channel_stats || {};
+      const subs = cs.subscribers ?? 0;
+      const totViews = cs.total_channel_views ?? s.analytics?.total_views ?? 0;
+      const avgViews = Math.max(500, Math.round(totViews / Math.max(1, s.published_count || 1)));
+      document.getElementById('subNow').textContent = subs.toLocaleString();
+      document.getElementById('subBar').style.width = Math.min(100, (subs / 1000) * 100).toFixed(1) + '%';
+      document.getElementById('view90Now').textContent = totViews.toLocaleString();
+      document.getElementById('viewBar').style.width = Math.min(100, (totViews / 10000000) * 100).toFixed(2) + '%';
+      const remViews = Math.max(0, 10000000 - totViews);
+      const vidsNeeded = Math.ceil(remViews / avgViews);
+      const estDays = Math.ceil(vidsNeeded / Math.max(1, ytL));
+      document.getElementById('goalEstimate').innerHTML =
+        `<b>At ~${avgViews.toLocaleString()} avg views/Short:</b> ~<b>${vidsNeeded.toLocaleString()}</b> Shorts needed (~${estDays} days at ${ytL}/day) for 10M views.<br>` +
+        `<span class="sub">Viral shortcut: 2–3 viral Shorts (1M+ views) cuts this drastically!</span>`;
+
+      document.getElementById('totalViewsChip').textContent = `${totViews.toLocaleString()} views`;
       const strat = s.daily_strategy;
       document.getElementById('coachSummary').textContent = strat?.summary || 'Connect GitHub token to view daily AI strategy.';
       document.getElementById('coachTips').innerHTML = (strat?.next_actions || [])
@@ -685,8 +769,40 @@
         const clean = reply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
         STATE.chatHistory.push({ role: 'model', parts: [{ text: clean }] });
         thinking.textContent = clean;
+        speakText(clean);
       } catch (err) {
         thinking.textContent = 'Connection error: ' + err.message;
+      }
+    }
+
+    async function handleDropFile(file) {
+      if (!file) return;
+      const msgEl = document.getElementById('uploadMsg');
+      const { repo, token } = getAuth();
+      if (!token) { msgEl.textContent = 'First add your GitHub token in Connect tab!'; openTab('settings', document.querySelectorAll('nav button')[3]); return; }
+      if (file.size > 25 * 1024 * 1024) {
+        msgEl.textContent = `File is ${(file.size/1048576).toFixed(1)} MB (>25 MB GitHub direct limit). Upload it to your Drive folder instead — scanner picks it up automatically!`;
+        return;
+      }
+      msgEl.textContent = `Uploading ${file.name} (${(file.size/1048576).toFixed(1)} MB) to AI Studio inbox...`;
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 8192) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        }
+        const safeName = `${Date.now()}_${file.name.replace(/[^A-Za-z0-9._-]/g, '_')}`;
+        const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/inbox/${safeName}`, {
+          method: 'PUT',
+          headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `feat(studio): queue uploaded clip ${safeName}`, content: btoa(bin) })
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        msgEl.textContent = `✅ Uploaded ${safeName} to YT-NP/yt-auto-uploader/inbox! Ready for AI editing & publishing.`;
+        toast('Video sent to AI Studio!');
+      } catch (err) {
+        msgEl.textContent = `Upload failed: ${err.message}`;
       }
     }
 
@@ -694,6 +810,7 @@
     document.getElementById('cfgToken').value = getAuth().token;
     document.getElementById('cfgGemini').value = getAuth().gemini;
     updateGeminiNote();
+    updateSpeakBtn();
     calcNextRunIST();
     loadRemote();
   </script>
