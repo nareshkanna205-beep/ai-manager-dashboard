@@ -3,162 +3,352 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f1a" />
-  <title>AI Social Manager — Shorts & Reels</title>
+  <meta name="theme-color" content="#070b14" />
+  <title>AI Studio Manager — Live Shorts & Reels</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0b0f1a; --card: #131a2b; --line: #232d45; --text: #f3f6ff;
-      --muted: #8f9bb8; --yt: #ff3b5c; --ig: #e1306c; --ok: #22c55e; --warn: #f59e0b; --accent: #6366f1;
+      --bg: #070b14;
+      --bg2: #0d1424;
+      --card: rgba(19, 27, 46, 0.78);
+      --card-solid: #131b2e;
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --accent2: #3b82f6;
+      --yt: #ff3b5c;
+      --ig: #ec4899;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --radius: 18px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    header { position: sticky; top: 0; z-index: 10; background: rgba(11,15,26,0.92); backdrop-filter: blur(12px);
-      padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
-    .pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
-    .pill.paused { background: rgba(245,158,11,0.18); color: var(--warn); }
-    .pill.live { background: rgba(34,197,94,0.18); color: var(--ok); }
-    main { max-width: 680px; margin: 0 auto; padding: 14px; display: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; color: var(--text); min-height: 100vh; padding-bottom: 92px;
+      background:
+        radial-gradient(600px 340px at 10% -10%, rgba(124, 58, 237, 0.25), transparent 60%),
+        radial-gradient(500px 320px at 95% 0%, rgba(59, 130, 246, 0.20), transparent 60%),
+        var(--bg);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; padding: 14px 16px;
+      background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4); font-size: 16px;
+    }
+    header h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
+    header .mini { font-size: 11px; color: var(--muted); }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+    }
+    .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .status-chip.live { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,.35); }
+    .status-chip.live .dot { background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulse 1.8s infinite; }
+    .status-chip.paused { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); }
+    .status-chip.paused .dot { background: #f59e0b; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    main { max-width: 720px; margin: 0 auto; padding: 14px; display: none; animation: fade .22s ease; }
     main.active { display: block; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .kpi { font-size: 26px; font-weight: 800; margin: 4px 0; }
-    .sub { color: var(--muted); font-size: 12px; }
-    .bar { height: 8px; background: #1e2942; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .bar > span { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    button { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    .btn-primary { background: var(--accent); color: #fff; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(59,130,246,0.16));
+      border: 1px solid rgba(124,58,237,0.35);
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sub { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .section-title { font-size: 13.5px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Progress Ring */
+    .ring-card { display: flex; align-items: center; gap: 12px; }
+    .ring {
+      width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+      position: relative; background: conic-gradient(var(--yt) var(--pct, 0%), rgba(255,255,255,0.08) 0);
+    }
+    .ring.ig { background: conic-gradient(var(--ig) var(--pct, 0%), rgba(255,255,255,0.08) 0); }
+    .ring::after { content: ""; position: absolute; inset: 6px; background: var(--card-solid); border-radius: 50%; }
+    .ring span { position: relative; z-index: 1; font-size: 14px; font-weight: 800; }
+    .big-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+
+    .stat-box { background: rgba(15, 23, 42, 0.55); border: 1px solid var(--line); border-radius: 13px; padding: 10px; text-align: center; }
+    .stat-box b { display: block; font-size: 18px; font-weight: 800; }
+    .stat-box span { font-size: 11px; color: var(--muted); }
+
+    /* Buttons & Quick Actions */
+    button, .btn-link {
+      border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; transition: transform .1s ease, opacity .15s ease;
+    }
+    button:active, .btn-link:active { transform: scale(0.97); }
+    .btn-grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 6px 18px rgba(124,58,237,0.35); }
     .btn-ok { background: var(--ok); color: #052e16; }
     .btn-warn { background: var(--warn); color: #451a03; }
-    .btn-ghost { background: #1e2942; color: var(--text); }
-    .chat-log { max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .bubble { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; max-width: 88%; }
-    .bubble.bot { background: #1a2338; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .bubble.user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .chat-form { display: flex; gap: 8px; }
-    input, select { flex: 1; background: #0e1424; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
-    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { font-size: 12px; background: #1b243b; color: var(--text); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
-    .q-item { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .q-item:last-child { border-bottom: 0; }
-    .score { font-weight: 800; font-size: 13px; color: var(--ok); background: rgba(34,197,94,0.14); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,15,26,0.96); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
-    nav button { background: transparent; color: var(--muted); font-size: 11px; padding: 6px 2px; border-radius: 8px; }
-    nav button.active { color: #fff; background: rgba(99,102,241,0.22); }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--line); }
+    .actions-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+
+    /* Category Pills */
+    .cat-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cat-pill {
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--muted);
+      transition: all .15s ease; user-select: none;
+    }
+    .cat-pill.on { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+
+    /* Queue & Recent Items */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px; border-radius: 13px; background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--line); margin-bottom: 8px;
+    }
+    .list-item:last-child { margin-bottom: 0; }
+    .item-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(124,58,237,0.2); color: #c4b5fd; margin-right: 4px; }
+    .badge-score { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 9px; white-space: nowrap; }
+    .badge-high { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-mid { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .yt-btn { background: rgba(255,59,92,0.18); color: #ff7a92; padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+    /* Chat */
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 185px); min-height: 420px; }
+    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--line); padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 2px; margin-bottom: 10px; }
+    .bubble { padding: 11px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; max-width: 88%; }
+    .bubble.bot { background: rgba(30, 41, 59, 0.9); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.user { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-bar { display: flex; gap: 7px; align-items: center; }
+    input, select {
+      flex: 1; background: rgba(15, 23, 42, 0.8); color: var(--text);
+      border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 13.5px; outline: none;
+    }
+    input:focus { border-color: var(--accent2); }
+    .mic-btn { width: 42px; height: 42px; padding: 0; border-radius: 12px; background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--line); font-size: 17px; }
+    .mic-btn.listening { background: var(--yt); color: #fff; animation: pulse 1s infinite; }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); gap: 6px;
+    }
+    nav button { background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; flex-direction: column; gap: 3px; padding: 7px 4px; border-radius: 12px; }
+    nav button .ico { font-size: 18px; line-height: 1; }
+    nav button.active { color: #fff; background: linear-gradient(135deg, rgba(124,58,237,0.32), rgba(59,130,246,0.22)); }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 50;
+      background: #10b981; color: #052e16; font-weight: 800; font-size: 12.5px;
+      padding: 9px 16px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .toast.show { opacity: 1; }
+    .conn-warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; border-radius: 13px; padding: 11px 13px; font-size: 12.5px; margin-bottom: 12px; }
+    code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>AI Social Manager</h1>
-    <span id="statusPill" class="pill paused">PAUSED</span>
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <h1>AI Studio Manager</h1>
+        <div class="mini" id="syncTime">Tap Refresh to sync live stats</div>
+      </div>
+    </div>
+    <span id="statusPill" class="status-chip paused"><span class="dot"></span><span id="statusText">PAUSED</span></span>
   </header>
 
+  <div id="toast" class="toast">Saved!</div>
+
+  <!-- TAB 1: DASHBOARD -->
   <main id="tab-home" class="active">
-    <div class="grid">
-      <div class="card">
-        <div class="sub">YouTube Shorts Today</div>
-        <div class="kpi"><span id="ytToday">0</span> / <span id="ytLimit">10</span></div>
-        <div class="bar"><span id="ytBar" style="width:0%;background:var(--yt)"></span></div>
+    <div id="connectBanner" class="conn-warn" style="display:none">
+      <b>One-time Phone Link:</b> Open <b>Connect</b> tab → paste your GitHub token &amp; Gemini API key (stored <b>only on this phone</b>) to unlock live stats, Pause/Start &amp; voice Gemini chat!
+    </div>
+
+    <div class="grid2">
+      <div class="card ring-card">
+        <div class="ring" id="ytRing" style="--pct:0%"><span id="ytPct">0%</span></div>
+        <div>
+          <div class="sub">YouTube Shorts</div>
+          <div class="big-num"><span id="ytToday">0</span><span class="sub"> / <span id="ytLimit">10</span></span></div>
+          <div class="sub" id="ytRemain">Today</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="sub">Instagram Reels Today</div>
-        <div class="kpi"><span id="igToday">0</span> / <span id="igLimit">10</span></div>
-        <div class="bar"><span id="igBar" style="width:0%;background:var(--ig)"></span></div>
+      <div class="card ring-card">
+        <div class="ring ig" id="igRing" style="--pct:0%"><span id="igPct">0%</span></div>
+        <div>
+          <div class="sub">Instagram Reels</div>
+          <div class="big-num"><span id="igToday">0</span><span class="sub"> / <span id="igLimit">10</span></span></div>
+          <div class="sub" id="igState">Pending keys</div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card hero">
       <div class="row">
         <div>
-          <div style="font-weight:700">Pipeline Control</div>
-          <div class="sub" id="lastUpdated">Syncing status...</div>
+          <div style="font-weight:800;font-size:14.5px">Daily Auto-Pilot Control</div>
+          <div class="sub" id="nextRunText">Next run: calculating...</div>
         </div>
         <button id="togglePauseBtn" class="btn-ok" onclick="togglePause()">Start Daily</button>
       </div>
+      <div class="actions-row">
+        <button class="btn-ghost" onclick="loadRemote(true)">↻ Sync Live Now</button>
+        <a class="btn-link btn-ghost" href="https://studio.youtube.com" target="_blank">▶ YouTube Studio</a>
+        <a class="btn-link btn-ghost" href="https://github.com/nareshkanna205-beep/YT-NP/actions/workflows/daily_shorts_reels.yml" target="_blank">⚡ Actions Logs</a>
+        <button class="btn-ghost" onclick="openTab('chat', document.querySelectorAll('nav button')[1])">🎙 Ask Gemini</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="card"><div class="sub">Pending Queue</div><div class="kpi" id="pendingCnt">0</div></div>
-      <div class="card"><div class="sub">Total Views (Tracked)</div><div class="kpi" id="totalViews">0</div></div>
+    <div class="grid3">
+      <div class="stat-box"><b id="pendingCnt">0</b><span>Queued</span></div>
+      <div class="stat-box"><b id="publishedCnt">0</b><span>Published</span></div>
+      <div class="stat-box"><b id="skippedCnt">0</b><span>AI Blocked</span></div>
+    </div>
+    <div style="height:12px"></div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>🧠 Gemini Daily Coach</span>
+        <span class="sub" id="totalViewsChip">0 total views</span>
+      </div>
+      <div class="sub" id="coachSummary" style="color:#e2e8f0">Connect GitHub token to view live daily AI reach strategy &amp; next-day tips.</div>
+      <div id="coachTips" style="margin-top:8px"></div>
     </div>
 
     <div class="card">
-      <div style="font-weight:700;margin-bottom:6px">Top Performing Categories</div>
-      <div id="catStats" class="sub">No analytics yet — updates automatically after first uploads.</div>
+      <div class="section-title"><span>🎯 Active Categories (1-Tap Toggle)</span><span class="sub">Auto-rotated</span></div>
+      <div class="cat-grid" id="catToggles"></div>
     </div>
 
     <div class="card">
-      <div style="font-weight:700;margin-bottom:6px">Recent Published</div>
-      <div id="recentList" class="sub">No Shorts/Reels published yet.</div>
+      <div class="section-title"><span>🚀 Recent Published Shorts</span><span class="sub">Auto-playlisted</span></div>
+      <div id="recentList" class="sub">Sync to load recent Shorts.</div>
     </div>
   </main>
 
+  <!-- TAB 2: DIRECT GEMINI VOICE CHAT -->
   <main id="tab-chat">
-    <div class="card">
-      <div class="chip-wrap">
-        <span class="chip" onclick="sendChat('today status')">Today status</span>
-        <span class="chip" onclick="sendChat('top category')">Top category</span>
-        <span class="chip" onclick="sendChat('pause')">Pause</span>
-        <span class="chip" onclick="sendChat('resume')">Resume</span>
-        <span class="chip" onclick="sendChat('set daily 10')">10/day</span>
-        <span class="chip" onclick="sendChat('set daily 5')">5/day</span>
+    <div class="card chat-wrap" style="margin-bottom:0">
+      <div class="chip-scroll">
+        <span class="chip" onclick="sendChat('Innaiku full status sollu')">📊 Today status</span>
+        <span class="chip" onclick="sendChat('Endha category nalla reach aaguthu?')">🔥 Top reach</span>
+        <span class="chip" onclick="sendChat('Pause daily uploads')">⏸ Pause</span>
+        <span class="chip" onclick="sendChat('Start daily uploads')">▶ Resume</span>
+        <span class="chip" onclick="sendChat('Set daily limit 10')">10/day</span>
+        <span class="chip" onclick="sendChat('Set daily limit 5')">5/day</span>
+        <span class="chip" onclick="sendChat('Next video ideas sollu')">💡 Ideas</span>
       </div>
       <div class="chat-log" id="chatLog">
-        <div class="bubble bot">Vanakkam! Naan unga AI Social Media Manager. Daily status, top reach categories, pause/resume, or daily count change inga command tharalaam!</div>
+        <div class="bubble bot">Vanakkam! Naan unga direct Gemini AI Social Manager ✨\n\nType pannalaam illana 🎙 mic tap panni Tamil / Tanglish / English-la pesalaam — daily status, top reach, pause/resume, playlist &amp; limit ellam inga irundhe control pannalaam!</div>
       </div>
-      <form class="chat-form" onsubmit="event.preventDefault(); sendChat(document.getElementById('chatInput').value);">
-        <input id="chatInput" placeholder="Ex: today status / pause / set daily 5" />
-        <button type="submit" class="btn-primary">Send</button>
+      <form class="chat-bar" onsubmit="event.preventDefault(); sendChat(document.getElementById('chatInput').value);">
+        <button type="button" class="mic-btn" id="micBtn" title="Speak to Gemini" onclick="toggleVoice()">🎙</button>
+        <input id="chatInput" placeholder="Ask Gemini anything or say 'pause'..." autocomplete="off" />
+        <button type="submit" class="btn-grad">Send</button>
       </form>
+      <div class="sub" id="geminiModeNote" style="margin-top:6px;text-align:center"></div>
     </div>
   </main>
 
+  <!-- TAB 3: QUEUE -->
   <main id="tab-queue">
     <div class="card">
-      <div style="font-weight:700;margin-bottom:8px">Top AI-Ranked Upcoming Shorts/Reels</div>
-      <div id="queueList" class="sub">Loading queue...</div>
+      <div class="section-title"><span>🎬 Top AI-Ranked Upcoming Queue</span><span class="sub" id="queueCountLbl"></span></div>
+      <input id="queueSearch" placeholder="Filter by category or filename..." oninput="renderQueue()" style="width:100%;margin-bottom:10px" />
+      <div id="queueList" class="sub">Sync to load AI-ranked upcoming videos.</div>
     </div>
   </main>
 
+  <!-- TAB 4: CONNECT / SETTINGS -->
   <main id="tab-settings">
     <div class="card">
-      <div style="font-weight:700;margin-bottom:4px">Connect GitHub Repo (Saved only on this phone)</div>
-      <div class="sub">Read/write live <code>status.json</code> &amp; <code>manager_config.json</code> securely from your phone Chrome tab.</div>
-      <label>Repo (owner/repo)</label>
+      <div class="section-title"><span>🔗 Connect Your Phone (Private &amp; Local)</span></div>
+      <div class="sub">Tokens are stored <b>ONLY in this phone's browser storage</b> — never uploaded or exposed anywhere.</div>
+
+      <label>GitHub Repository</label>
       <input id="cfgRepo" value="nareshkanna205-beep/YT-NP" />
-      <label>Fine-grained GitHub Token (Contents R/W only)</label>
+
+      <label>GitHub Fine-Grained Token (<code>Contents: Read &amp; Write</code> on <code>YT-NP</code>)</label>
       <input id="cfgToken" type="password" placeholder="github_pat_..." />
-      <label>Gemini API Key (Optional — for live Gemini AI Manager chat)</label>
+
+      <label>Gemini API Key (Direct live Gemini chat inside this tab)</label>
       <input id="cfgGemini" type="password" placeholder="AIza..." />
-      <label>Min AI Reach Score (0-100)</label>
-      <input id="cfgMinScore" type="number" min="0" max="100" value="70" />
-      <div style="margin-top:12px;display:flex;gap:8px">
-        <button class="btn-primary" onclick="saveSettings()">Save &amp; Sync</button>
-        <button class="btn-ghost" onclick="loadRemote()">Refresh Now</button>
+
+      <div class="grid2">
+        <div>
+          <label>Min Reach Score (0–100)</label>
+          <input id="cfgMinScore" type="number" min="0" max="100" value="70" />
+        </div>
+        <div>
+          <label>Daily Limit (per platform)</label>
+          <input id="cfgDailyLimit" type="number" min="1" max="30" value="10" />
+        </div>
       </div>
-      <div id="settingsMsg" class="sub" style="margin-top:8px"></div>
+
+      <div class="actions-row" style="margin-top:14px">
+        <button class="btn-grad" onclick="saveSettings()">Save &amp; Sync</button>
+        <button class="btn-ghost" onclick="saveRemoteConfigFromInputs()">Update Config</button>
+      </div>
+      <div id="settingsMsg" class="sub" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>📱 Install as Phone App</span></div>
+      <div class="sub">In Chrome on Android: tap <b>⋮ → Add to Home screen</b> for one-tap full-screen studio app access!</div>
+      <div class="sub" style="margin-top:8px"><b>Instagram Reels Setup:</b> Add <code>IG_USER_ID</code>, <code>META_ACCESS_TOKEN</code>, <code>META_APP_ID</code>, <code>META_APP_SECRET</code> + Cloudflare R2 secrets in GitHub Settings to activate 10 Reels/day automatically.</div>
     </div>
   </main>
 
   <nav>
-    <button class="active" onclick="openTab('home', this)">📊<br>Dashboard</button>
-    <button onclick="openTab('chat', this)">🤖<br>AI Chat</button>
-    <button onclick="openTab('queue', this)">🎬<br>Queue</button>
-    <button onclick="openTab('settings', this)">⚙️<br>Connect</button>
+    <button class="active" onclick="openTab('home', this)"><span class="ico">📊</span><span>Home</span></button>
+    <button onclick="openTab('chat', this)"><span class="ico">✨</span><span>Gemini</span></button>
+    <button onclick="openTab('queue', this)"><span class="ico">🎬</span><span>Queue</span></button>
+    <button onclick="openTab('settings', this)"><span class="ico">⚙️</span><span>Connect</span></button>
   </nav>
 
   <script>
-    let STATE = { status: null, config: null, configSha: null };
+    const ALL_CATS = ["Nature", "Space", "Stickman", "AI Hulk", "Mini AI Worker", "Trading Tips", "AI Health", "Horror", "Funny Baby"];
+    const RUN_HOURS_IST = [8, 11, 14, 18, 21];
+    let STATE = { status: null, config: null, configSha: null, chatHistory: [] };
+    let recog = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
     function openTab(id, btn) {
       document.querySelectorAll('main').forEach(m => m.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
     function getAuth() {
@@ -169,27 +359,49 @@
       };
     }
 
+    function updateGeminiNote() {
+      const { gemini } = getAuth();
+      document.getElementById('geminiModeNote').textContent = gemini
+        ? '● Live Gemini API connected directly (Tanglish + Tamil + English + voice!)'
+        : '○ Add Gemini API key in Connect tab for full conversational AI replies.';
+    }
+
+    function calcNextRunIST() {
+      const now = new Date();
+      const istMs = now.getTime() + (330 + now.getTimezoneOffset()) * 60000;
+      const ist = new Date(istMs);
+      const curH = ist.getHours() + ist.getMinutes() / 60;
+      const nextH = RUN_HOURS_IST.find(h => h > curH);
+      const label = nextH !== undefined
+        ? `Today ${nextH > 12 ? nextH - 12 : nextH}:00 ${nextH >= 12 ? 'PM' : 'AM'} IST`
+        : 'Tomorrow 8:00 AM IST';
+      document.getElementById('nextRunText').textContent = `Next batch: ${label}`;
+    }
+
     function saveSettings() {
       localStorage.setItem('ai_mgr_repo', document.getElementById('cfgRepo').value.trim());
       localStorage.setItem('ai_mgr_token', document.getElementById('cfgToken').value.trim());
       localStorage.setItem('ai_mgr_gemini', document.getElementById('cfgGemini').value.trim());
-      document.getElementById('settingsMsg').textContent = 'Saved on this phone. Syncing...';
-      loadRemote();
+      document.getElementById('settingsMsg').textContent = 'Saved privately on this phone. Syncing...';
+      updateGeminiNote();
+      toast('Saved! Syncing...');
+      loadRemote(true);
     }
 
     async function ghGet(path) {
       const { repo, token } = getAuth();
       const headers = { Accept: 'application/vnd.github+json' };
       if (token) headers.Authorization = 'Bearer ' + token;
-      const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/${path}`, { headers });
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/${path}?t=${Date.now()}`, { headers });
       if (!r.ok) throw new Error(path + ' HTTP ' + r.status);
       const data = await r.json();
-      return { json: JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g,''))))), sha: data.sha };
+      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
+      return { json: JSON.parse(decoded), sha: data.sha };
     }
 
     async function ghPutConfig(newCfg, msg) {
       const { repo, token } = getAuth();
-      if (!token) return { ok: false, note: 'Settings tab-la GitHub Token add pannunga to save live changes.' };
+      if (!token) return { ok: false, note: 'Add your GitHub Token in Connect tab first!' };
       const body = {
         message: msg,
         content: btoa(unescape(encodeURIComponent(JSON.stringify(newCfg, null, 2)))),
@@ -207,69 +419,138 @@
       return { ok: true };
     }
 
-    async function loadRemote() {
+    async function saveRemoteConfigFromInputs() {
+      if (!STATE.config) { toast('Connect GitHub token first!'); return; }
+      const minS = Math.min(100, Math.max(0, parseInt(document.getElementById('cfgMinScore').value, 10) || 70));
+      const dLim = Math.min(30, Math.max(1, parseInt(document.getElementById('cfgDailyLimit').value, 10) || 10));
+      const res = await ghPutConfig({ ...STATE.config, min_reach_score: minS, daily_yt_limit: dLim, daily_ig_limit: dLim }, `chore(manager): update limits (${dLim}/day, min=${minS})`);
+      toast(res.ok ? 'Config updated live!' : res.note);
+      renderAll();
+    }
+
+    async function loadRemote(showToastMsg = false) {
+      const { token } = getAuth();
+      document.getElementById('connectBanner').style.display = token ? 'none' : 'block';
       try {
         const s = await ghGet('status.json');
         STATE.status = s.json;
-        renderStatus();
+        if (showToastMsg) toast('Live status synced!');
       } catch (e) {
-        document.getElementById('lastUpdated').textContent = 'Connect GitHub token (Settings) to sync private repo.';
+        document.getElementById('syncTime').textContent = 'Connect GitHub token to sync';
+        if (showToastMsg) toast('Need GitHub token in Connect tab');
       }
       try {
         const c = await ghGet('manager_config.json');
         STATE.config = c.json;
         STATE.configSha = c.sha;
         document.getElementById('cfgMinScore').value = c.json.min_reach_score ?? 70;
-        renderStatus();
+        document.getElementById('cfgDailyLimit').value = c.json.daily_yt_limit ?? 10;
       } catch (_) {}
+      renderAll();
     }
 
-    function renderStatus() {
+    function renderAll() {
+      calcNextRunIST();
       const s = STATE.status || {};
       const c = STATE.config || {};
       const paused = c.paused ?? s.paused ?? true;
+
       const pill = document.getElementById('statusPill');
-      pill.textContent = paused ? 'PAUSED' : 'ACTIVE';
-      pill.className = 'pill ' + (paused ? 'paused' : 'live');
+      pill.className = 'status-chip ' + (paused ? 'paused' : 'live');
+      document.getElementById('statusText').textContent = paused ? 'PAUSED' : 'LIVE';
+
       const btn = document.getElementById('togglePauseBtn');
-      btn.textContent = paused ? 'Start Daily' : 'Pause Daily';
+      btn.textContent = paused ? '▶ Start Daily' : '⏸ Pause';
       btn.className = paused ? 'btn-ok' : 'btn-warn';
 
       const ytT = s.yt_today || 0, ytL = c.daily_yt_limit || s.yt_daily_limit || 10;
       const igT = s.ig_today || 0, igL = c.daily_ig_limit || s.ig_daily_limit || 10;
+      const ytP = Math.min(100, Math.round((ytT / Math.max(1, ytL)) * 100));
+      const igP = Math.min(100, Math.round((igT / Math.max(1, igL)) * 100));
       document.getElementById('ytToday').textContent = ytT;
       document.getElementById('ytLimit').textContent = ytL;
-      document.getElementById('ytBar').style.width = Math.min(100, (ytT / ytL) * 100) + '%';
+      document.getElementById('ytPct').textContent = ytP + '%';
+      document.getElementById('ytRing').style.setProperty('--pct', ytP + '%');
+      document.getElementById('ytRemain').textContent = Math.max(0, ytL - ytT) + ' left today';
+
       document.getElementById('igToday').textContent = igT;
       document.getElementById('igLimit').textContent = igL;
-      document.getElementById('igBar').style.width = Math.min(100, (igT / igL) * 100) + '%';
+      document.getElementById('igPct').textContent = igP + '%';
+      document.getElementById('igRing').style.setProperty('--pct', igP + '%');
+      document.getElementById('igState').textContent = s.ig_configured ? 'Connected' : 'Add Meta+R2 keys';
+
       document.getElementById('pendingCnt').textContent = s.pending_count ?? 0;
-      document.getElementById('totalViews').textContent = s.analytics?.total_views ?? 0;
-      document.getElementById('lastUpdated').textContent = s.updated_at ? 'Updated: ' + new Date(s.updated_at).toLocaleString() : 'Waiting for first run';
+      document.getElementById('publishedCnt').textContent = s.published_count ?? 0;
+      document.getElementById('skippedCnt').textContent = s.skipped_count ?? 0;
+      document.getElementById('syncTime').textContent = s.updated_at
+        ? 'Synced ' + new Date(s.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : 'Ready to sync';
 
-      const cats = s.analytics?.category_avg_views || {};
-      const catEntries = Object.entries(cats).sort((a,b) => b[1]-a[1]);
-      document.getElementById('catStats').innerHTML = catEntries.length
-        ? catEntries.map(([k,v]) => `<div class="row" style="padding:4px 0"><span>${k}</span><b>${v} avg views</b></div>`).join('')
-        : 'No analytics yet — updates automatically after uploads.';
+      document.getElementById('totalViewsChip').textContent = `${s.analytics?.total_views ?? 0} views`;
+      const strat = s.daily_strategy;
+      document.getElementById('coachSummary').textContent = strat?.summary || 'Connect GitHub token to view daily AI strategy.';
+      document.getElementById('coachTips').innerHTML = (strat?.next_actions || [])
+        .map(t => `<div class="sub" style="padding:4px 0;color:#cbd5e1">• ${t}</div>`).join('');
 
+      // Category toggle pills
+      const enabled = new Set(c.enabled_categories || ALL_CATS);
+      document.getElementById('catToggles').innerHTML = ALL_CATS.map(cat =>
+        `<span class="cat-pill ${enabled.has(cat) ? 'on' : ''}" onclick="toggleCategory('${cat}')">${enabled.has(cat) ? '✓ ' : '+ '}${cat}</span>`
+      ).join('');
+
+      // Recent published with clickable YouTube links
       const rec = s.recent_published || [];
       document.getElementById('recentList').innerHTML = rec.length
-        ? rec.map(r => `<div class="q-item"><div><b>${r.YouTubeTitle || r.OriginalName}</b><div class="sub">${r.Category} • Score ${r.ReachScore ?? '-'}</div></div><span class="score">Live</span></div>`).join('')
-        : 'No Shorts/Reels published yet.';
+        ? rec.map(r => {
+            const url = r.YouTubeVideoId ? `https://youtube.com/shorts/${r.YouTubeVideoId}` : null;
+            return `<div class="list-item">
+              <div style="min-width:0">
+                <div class="item-title">${r.YouTubeTitle || r.OriginalName || 'Short'}</div>
+                <div class="sub"><span class="tag">${r.Category || 'General'}</span>Score ${r.ReachScore ?? '-'}</div>
+              </div>
+              ${url ? `<a class="yt-btn" href="${url}" target="_blank">▶ Watch</a>` : `<span class="badge-score badge-high">Live</span>`}
+            </div>`;
+          }).join('')
+        : 'No Shorts published yet.';
 
-      const up = s.top_upcoming || [];
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const q = (document.getElementById('queueSearch')?.value || '').toLowerCase();
+      const up = (STATE.status?.top_upcoming || []).filter(it =>
+        !q || (it.OriginalName || '').toLowerCase().includes(q) || (it.Category || '').toLowerCase().includes(q)
+      );
+      document.getElementById('queueCountLbl').textContent = `${up.length} shown`;
       document.getElementById('queueList').innerHTML = up.length
-        ? up.map(q => `<div class="q-item"><div><b>#${q.Order} ${q.OriginalName}</b><div class="sub">${q.Category}</div></div><span class="score">${q.ReachScore}/100</span></div>`).join('')
-        : 'Run Drive scan to populate AI-ranked queue.';
+        ? up.map(it => {
+            const sc = it.ReachScore ?? 0;
+            return `<div class="list-item">
+              <div style="min-width:0">
+                <div class="item-title">#${it.Order} ${it.OriginalName}</div>
+                <div class="sub"><span class="tag">${it.Category}</span></div>
+              </div>
+              <span class="badge-score ${sc >= 80 ? 'badge-high' : 'badge-mid'}">${sc}/100</span>
+            </div>`;
+          }).join('')
+        : 'Queue empty or no matching items.';
     }
 
     async function togglePause() {
-      if (!STATE.config) { alert('First Settings tab-la GitHub Token connect pannunga!'); return; }
+      if (!STATE.config) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Add GitHub token first!'); return; }
       const next = { ...STATE.config, paused: !STATE.config.paused };
       const res = await ghPutConfig(next, `chore(manager): set paused=${next.paused}`);
-      if (!res.ok) alert(res.note);
-      renderStatus();
+      toast(res.ok ? (next.paused ? 'Paused daily uploads' : 'Daily uploads LIVE!') : res.note);
+      renderAll();
+    }
+
+    async function toggleCategory(cat) {
+      if (!STATE.config) { toast('Connect GitHub token first!'); return; }
+      const set = new Set(STATE.config.enabled_categories || ALL_CATS);
+      if (set.has(cat)) set.delete(cat); else set.add(cat);
+      const res = await ghPutConfig({ ...STATE.config, enabled_categories: Array.from(set) }, `chore(manager): toggle ${cat}`);
+      toast(res.ok ? `${cat} ${set.has(cat) ? 'enabled' : 'disabled'}` : res.note);
+      renderAll();
     }
 
     function addBubble(text, who) {
@@ -279,6 +560,41 @@
       d.textContent = text;
       log.appendChild(d);
       log.scrollTop = log.scrollHeight;
+      return d;
+    }
+
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { toast('Voice not supported in this browser'); return; }
+      const btn = document.getElementById('micBtn');
+      if (recog) { recog.stop(); recog = null; btn.classList.remove('listening'); return; }
+      recog = new SR();
+      recog.lang = 'en-IN';
+      recog.interimResults = false;
+      btn.classList.add('listening');
+      recog.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById('chatInput').value = txt;
+        sendChat(txt);
+      };
+      recog.onend = () => { btn.classList.remove('listening'); recog = null; };
+      recog.onerror = () => { btn.classList.remove('listening'); recog = null; };
+      recog.start();
+    }
+
+    async function applyActionTag(reply) {
+      if (!STATE.config) return;
+      if (reply.includes('[ACTION:PAUSE]')) {
+        await ghPutConfig({ ...STATE.config, paused: true }, 'chore(gemini): paused');
+        toast('Pipeline paused!'); renderAll();
+      } else if (reply.includes('[ACTION:RESUME]')) {
+        await ghPutConfig({ ...STATE.config, paused: false }, 'chore(gemini): resumed');
+        toast('Pipeline resumed!'); renderAll();
+      } else if (/\[ACTION:LIMIT:(\d+)\]/.test(reply)) {
+        const n = Math.min(30, Math.max(1, parseInt(reply.match(/\[ACTION:LIMIT:(\d+)\]/)[1], 10)));
+        await ghPutConfig({ ...STATE.config, daily_yt_limit: n, daily_ig_limit: n }, `chore(gemini): limit=${n}`);
+        toast(`Limit set to ${n}/day!`); renderAll();
+      }
     }
 
     async function sendChat(raw) {
@@ -289,70 +605,96 @@
       const q = msg.toLowerCase();
       const s = STATE.status || {};
       const c = STATE.config || {};
+      const { gemini } = getAuth();
 
-      if (q.includes('pause') || q.includes('stop')) {
-        if (STATE.config) {
-          const res = await ghPutConfig({ ...c, paused: true }, 'chore(manager): paused from phone');
-          addBubble(res.ok ? 'Done! Daily uploads paused.' : res.note, 'bot');
-        } else addBubble('Settings tab-la GitHub Token add pannina udane pause panna mudiyum.', 'bot');
-        renderStatus();
-      } else if (q.includes('resume') || q.includes('start')) {
-        if (STATE.config) {
-          const res = await ghPutConfig({ ...c, paused: false }, 'chore(manager): resumed from phone');
-          addBubble(res.ok ? 'Started! Daily 10 Shorts + 10 Reels active.' : res.note, 'bot');
-        } else addBubble('Settings tab-la GitHub Token add pannina udane start panna mudiyum.', 'bot');
-        renderStatus();
-      } else if (/daily\s+(\d+)/.test(q)) {
-        const n = Math.min(30, Math.max(1, parseInt(q.match(/daily\s+(\d+)/)[1], 10)));
-        if (STATE.config) {
-          const res = await ghPutConfig({ ...c, daily_yt_limit: n, daily_ig_limit: n }, `chore(manager): daily limit=${n}`);
-          addBubble(res.ok ? `Daily limit updated to ${n} YT Shorts + ${n} IG Reels!` : res.note, 'bot');
-        } else addBubble('First connect GitHub Token in Settings tab.', 'bot');
-        renderStatus();
-      } else if (q.includes('top') || q.includes('reach') || q.includes('category')) {
-        const cats = Object.entries(s.analytics?.category_avg_views || {}).sort((a,b)=>b[1]-a[1]);
-        addBubble(cats.length ? 'Top categories:\n' + cats.map(([k,v])=>`• ${k}: ${v} avg views`).join('\n') : 'Innum analytics data varala — first batch upload aanathum real views track pannuven!', 'bot');
-      } else {
-        const { gemini } = getAuth();
-        if (gemini) {
-          try {
-            const context = JSON.stringify({
-              paused: c.paused ?? s.paused ?? true,
-              yt_today: s.yt_today || 0,
-              yt_daily_limit: c.daily_yt_limit || 10,
-              ig_today: s.ig_today || 0,
-              ig_daily_limit: c.daily_ig_limit || 10,
-              pending_count: s.pending_count || 0,
-              analytics: s.analytics || {},
-              ig_configured: !!s.ig_configured,
-              top_upcoming: (s.top_upcoming || []).slice(0, 5)
-            });
-            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemini)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: `You are the user's friendly Tanglish AI Social Media Manager for YouTube Shorts & Instagram Reels. Live state: ${context}. User message: ${msg}. Reply concisely in Tanglish.` }] }]
-              })
-            });
-            const data = await resp.json();
-            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (reply) { addBubble(reply.trim(), 'bot'); return; }
-          } catch (_) {}
+      // Instant local commands work even without Gemini key
+      if (!gemini) {
+        if (q.includes('pause') || q.includes('stop')) {
+          if (STATE.config) {
+            const res = await ghPutConfig({ ...c, paused: true }, 'chore(manager): pause');
+            addBubble(res.ok ? 'Done! Daily uploads paused.' : res.note, 'bot');
+          } else addBubble('Connect tab-la GitHub Token add pannunga to pause/start live.', 'bot');
+          renderAll(); return;
+        }
+        if (q.includes('resume') || q.includes('start')) {
+          if (STATE.config) {
+            const res = await ghPutConfig({ ...c, paused: false }, 'chore(manager): resume');
+            addBubble(res.ok ? 'Started! Daily uploads active.' : res.note, 'bot');
+          } else addBubble('Connect tab-la GitHub Token add pannunga to pause/start live.', 'bot');
+          renderAll(); return;
+        }
+        if (/limit\s+(\d+)|(\d+)\s*\/\s*day/.test(q)) {
+          const m = q.match(/limit\s+(\d+)|(\d+)\s*\/\s*day/);
+          const n = Math.min(30, Math.max(1, parseInt(m[1] || m[2], 10)));
+          if (STATE.config) {
+            const res = await ghPutConfig({ ...c, daily_yt_limit: n, daily_ig_limit: n }, `chore(manager): daily=${n}`);
+            addBubble(res.ok ? `Daily limit updated to ${n}/day!` : res.note, 'bot');
+          } else addBubble('Connect tab-la GitHub Token add pannunga.', 'bot');
+          renderAll(); return;
         }
         addBubble(
-          `Status: ${(c.paused ?? s.paused ?? true) ? 'PAUSED' : 'ACTIVE'}\n` +
-          `YT Shorts Today: ${s.yt_today||0}/${c.daily_yt_limit||10}\n` +
-          `IG Reels Today: ${s.ig_today||0}/${c.daily_ig_limit||10}\n` +
-          `Queue Pending: ${s.pending_count||0}\n` +
-          `Total Tracked Views: ${s.analytics?.total_views||0}\n` +
-          `IG Connected: ${s.ig_configured ? 'Yes' : 'Needs Meta + R2 secrets'}`, 'bot'
+          `📊 Status: ${(c.paused ?? s.paused ?? true) ? 'PAUSED' : 'LIVE'}\n` +
+          `▶ YT Shorts Today: ${s.yt_today || 0}/${c.daily_yt_limit || 10}\n` +
+          `📸 IG Reels Today: ${s.ig_today || 0}/${c.daily_ig_limit || 10}\n` +
+          `🎬 Queue: ${s.pending_count || 0} pending | ${s.skipped_count || 0} blocked\n` +
+          `👀 Views Tracked: ${s.analytics?.total_views || 0}`, 'bot'
         );
+        return;
+      }
+
+      // Direct Live Gemini API conversational manager
+      const thinking = addBubble('Thinking...', 'bot');
+      const liveState = {
+        paused: c.paused ?? s.paused ?? true,
+        yt_today: s.yt_today || 0,
+        yt_daily_limit: c.daily_yt_limit || 10,
+        ig_today: s.ig_today || 0,
+        ig_daily_limit: c.daily_ig_limit || 10,
+        enabled_categories: c.enabled_categories || ALL_CATS,
+        pending_count: s.pending_count || 0,
+        published_count: s.published_count || 0,
+        skipped_count: s.skipped_count || 0,
+        analytics: s.analytics || {},
+        daily_strategy: s.daily_strategy || {},
+        recent_published: (s.recent_published || []).slice(0, 5).map(r => ({ title: r.YouTubeTitle, cat: r.Category, score: r.ReachScore })),
+        top_upcoming: (s.top_upcoming || []).slice(0, 5)
+      };
+      STATE.chatHistory.push({ role: 'user', parts: [{ text: msg }] });
+      const sysPrompt =
+        `You are Gemini, the user's friendly Tanglish AI Social Media Manager for YouTube Shorts & Instagram Reels. ` +
+        `Reply naturally, concisely, and helpfully (match user's language: Tanglish/Tamil/English). ` +
+        `Live channel state JSON: ${JSON.stringify(liveState)}. ` +
+        `If the user explicitly asks to pause/resume/change daily limit, include ONE action tag at the very end: ` +
+        `[ACTION:PAUSE], [ACTION:RESUME], or [ACTION:LIMIT:<number>].`;
+
+      try {
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemini)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: STATE.chatHistory.slice(-10)
+            })
+          }
+        );
+        const data = await resp.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Gemini reply empty — key check pannunga.';
+        await applyActionTag(reply);
+        const clean = reply.replace(/\[ACTION:[^\]]+\]/g, '').trim();
+        STATE.chatHistory.push({ role: 'model', parts: [{ text: clean }] });
+        thinking.textContent = clean;
+      } catch (err) {
+        thinking.textContent = 'Connection error: ' + err.message;
       }
     }
 
     document.getElementById('cfgRepo').value = getAuth().repo;
     document.getElementById('cfgToken').value = getAuth().token;
     document.getElementById('cfgGemini').value = getAuth().gemini;
+    updateGeminiNote();
+    calcNextRunIST();
     loadRemote();
   </script>
 </body>
