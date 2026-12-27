@@ -4,56 +4,63 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070b14" />
-  <title>AI Studio Manager — Live Shorts & Reels</title>
+  <title>AI Studio Manager — Simple Mobile Control</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg2: #0d1424;
-      --card: rgba(19, 27, 46, 0.78);
-      --card-solid: #131b2e;
+      --bg: #060a13;
+      --card: rgba(17, 25, 43, 0.86);
+      --card-solid: #11192b;
+      --soft: rgba(255, 255, 255, 0.055);
       --line: rgba(148, 163, 184, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #7c3aed;
-      --accent2: #3b82f6;
+      --accent2: #2563eb;
       --yt: #ff3b5c;
       --ig: #ec4899;
       --ok: #10b981;
       --warn: #f59e0b;
-      --radius: 18px;
+      --radius: 20px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; color: var(--text); min-height: 100vh; padding-bottom: 92px;
+      margin: 0; color: var(--text); min-height: 100vh; padding-bottom: 94px;
       background:
-        radial-gradient(600px 340px at 10% -10%, rgba(124, 58, 237, 0.25), transparent 60%),
-        radial-gradient(500px 320px at 95% 0%, rgba(59, 130, 246, 0.20), transparent 60%),
+        radial-gradient(640px 360px at 0% -12%, rgba(124, 58, 237, 0.28), transparent 62%),
+        radial-gradient(540px 340px at 100% 0%, rgba(37, 99, 235, 0.22), transparent 60%),
         var(--bg);
     }
     header {
-      position: sticky; top: 0; z-index: 20; padding: 14px 16px;
-      background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(18px);
+      position: sticky; top: 0; z-index: 25; padding: 12px 15px;
+      background: rgba(6, 10, 19, 0.86); backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4); font-size: 16px;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.42); font-size: 17px;
     }
-    header h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; }
-    header .mini { font-size: 11px; color: var(--muted); }
+    header h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    header .mini { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .lang-btn {
+      padding: 6px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: var(--soft); color: #e2e8f0; border: 1px solid var(--line); cursor: pointer;
+    }
     .status-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
-      border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px; cursor: pointer;
     }
     .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
-    .status-chip.live { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,.35); }
+    .status-chip.live { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
     .status-chip.live .dot { background: #10b981; box-shadow: 0 0 8px #10b981; animation: pulse 1.8s infinite; }
-    .status-chip.paused { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); }
+    .status-chip.paused { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
     .status-chip.paused .dot { background: #f59e0b; }
+    .status-chip.setup { background: rgba(59,130,246,0.18); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); }
+    .status-chip.setup .dot { background: #60a5fa; animation: pulse 1.8s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
     main { max-width: 720px; margin: 0 auto; padding: 14px; display: none; animation: fade .22s ease; }
@@ -64,108 +71,129 @@
       background: var(--card); backdrop-filter: blur(14px);
       border: 1px solid var(--line); border-radius: var(--radius);
       padding: 15px; margin-bottom: 12px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     }
     .hero {
-      background: linear-gradient(135deg, rgba(124,58,237,0.22), rgba(59,130,246,0.16));
-      border: 1px solid rgba(124,58,237,0.35);
+      background: linear-gradient(140deg, rgba(124,58,237,0.24), rgba(37,99,235,0.18));
+      border: 1px solid rgba(124,58,237,0.4);
     }
+    .setup-card {
+      background: linear-gradient(140deg, rgba(37,99,235,0.22), rgba(16,185,129,0.12));
+      border: 1px solid rgba(96,165,250,0.4);
+    }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 13px; background: rgba(6,10,19,0.45); border: 1px solid var(--line); margin-top: 8px; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--accent2); color: #fff; flex-shrink: 0; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .sub { color: var(--muted); font-size: 12px; line-height: 1.4; }
-    .section-title { font-size: 13.5px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .sub { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .section-title { font-size: 14px; font-weight: 800; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     /* Progress Ring */
-    .ring-card { display: flex; align-items: center; gap: 12px; }
+    .ring-card { display: flex; align-items: center; gap: 11px; padding: 13px; }
     .ring {
-      width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
-      position: relative; background: conic-gradient(var(--yt) var(--pct, 0%), rgba(255,255,255,0.08) 0);
+      width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+      position: relative; background: conic-gradient(var(--yt) var(--pct, 0%), rgba(255,255,255,0.09) 0);
     }
-    .ring.ig { background: conic-gradient(var(--ig) var(--pct, 0%), rgba(255,255,255,0.08) 0); }
+    .ring.ig { background: conic-gradient(var(--ig) var(--pct, 0%), rgba(255,255,255,0.09) 0); }
     .ring::after { content: ""; position: absolute; inset: 6px; background: var(--card-solid); border-radius: 50%; }
-    .ring span { position: relative; z-index: 1; font-size: 14px; font-weight: 800; }
-    .big-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+    .ring span { position: relative; z-index: 1; font-size: 13px; font-weight: 800; }
+    .big-num { font-size: 21px; font-weight: 800; line-height: 1.1; }
 
-    .stat-box { background: rgba(15, 23, 42, 0.55); border: 1px solid var(--line); border-radius: 13px; padding: 10px; text-align: center; }
-    .stat-box b { display: block; font-size: 18px; font-weight: 800; }
+    .stat-box { background: rgba(15,23,42,0.58); border: 1px solid var(--line); border-radius: 15px; padding: 11px 8px; text-align: center; }
+    .stat-box b { display: block; font-size: 19px; font-weight: 800; }
     .stat-box span { font-size: 11px; color: var(--muted); }
 
-    /* Buttons & Quick Actions */
+    /* Buttons */
     button, .btn-link {
-      border: 0; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer;
-      font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0; border-radius: 13px; padding: 11px 14px; font-weight: 700; cursor: pointer;
+      font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none; transition: transform .1s ease, opacity .15s ease;
     }
     button:active, .btn-link:active { transform: scale(0.97); }
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 10px; white-space: nowrap; }
     .btn-grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 6px 18px rgba(124,58,237,0.35); }
     .btn-ok { background: var(--ok); color: #052e16; }
     .btn-warn { background: var(--warn); color: #451a03; }
-    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-ghost { background: var(--soft); color: var(--text); border: 1px solid var(--line); }
     .actions-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 
-    /* Category Pills */
+    /* Collapsible */
+    details.card summary { list-style: none; cursor: pointer; font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    details.card summary::-webkit-details-marker { display: none; }
+    details.card summary::after { content: "▾"; color: var(--muted); transition: transform .2s; }
+    details.card[open] summary::after { transform: rotate(180deg); }
+    details.card .details-body { margin-top: 11px; }
+
+    /* Pills & Lists */
     .cat-grid { display: flex; flex-wrap: wrap; gap: 7px; }
     .cat-pill {
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: var(--muted);
-      transition: all .15s ease; user-select: none;
+      padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--line); background: var(--soft); color: var(--muted); user-select: none;
     }
-    .cat-pill.on { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .cat-pill.on { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.5); }
 
-    /* Queue & Recent Items */
     .list-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 11px; border-radius: 13px; background: rgba(15, 23, 42, 0.5);
+      padding: 12px; border-radius: 14px; background: rgba(15,23,42,0.55);
       border: 1px solid var(--line); margin-bottom: 8px;
     }
     .list-item:last-child { margin-bottom: 0; }
     .item-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; word-break: break-word; }
-    .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(124,58,237,0.2); color: #c4b5fd; margin-right: 4px; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(124,58,237,0.22); color: #c4b5fd; margin-right: 4px; }
     .badge-score { font-size: 12px; font-weight: 800; padding: 5px 9px; border-radius: 9px; white-space: nowrap; }
     .badge-high { background: rgba(16,185,129,0.18); color: #34d399; }
     .badge-mid { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .yt-btn { background: rgba(255,59,92,0.18); color: #ff7a92; padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .yt-btn { background: rgba(255,59,92,0.2); color: #ff8aa0; padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+    /* Bars */
+    .bar-bg { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .35s ease; }
 
     /* Chat */
-    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 185px); min-height: 420px; }
+    .chat-wrap { display: flex; flex-direction: column; height: calc(100vh - 180px); min-height: 430px; }
     .chip-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
     .chip-scroll::-webkit-scrollbar { display: none; }
-    .chip { flex-shrink: 0; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--line); padding: 7px 11px; border-radius: 999px; cursor: pointer; }
+    .chip { flex-shrink: 0; font-size: 12px; font-weight: 600; background: var(--soft); color: var(--text); border: 1px solid var(--line); padding: 8px 12px; border-radius: 999px; cursor: pointer; }
+    .chip.active { background: rgba(124,58,237,0.3); border-color: rgba(124,58,237,0.65); color: #fff; }
     .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 2px; margin-bottom: 10px; }
-    .bubble { padding: 11px 13px; border-radius: 15px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; max-width: 88%; }
-    .bubble.bot { background: rgba(30, 41, 59, 0.9); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble { padding: 11px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; max-width: 88%; }
+    .bubble.bot { background: rgba(30,41,59,0.92); border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
     .bubble.user { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-    .chat-bar { display: flex; gap: 7px; align-items: center; }
+    .chat-bar { display: flex; gap: 6px; align-items: center; }
+    .input-wrap { display: flex; gap: 6px; align-items: center; }
     input, select {
-      flex: 1; background: rgba(15, 23, 42, 0.8); color: var(--text);
+      flex: 1; width: 100%; background: rgba(15,23,42,0.85); color: var(--text);
       border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 13.5px; outline: none;
     }
     input:focus { border-color: var(--accent2); }
-    .mic-btn { width: 42px; height: 42px; padding: 0; border-radius: 12px; background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--line); font-size: 17px; }
-    .mic-btn.listening { background: var(--yt); color: #fff; animation: pulse 1s infinite; }
+    .icon-btn { width: 42px; height: 42px; padding: 0; border-radius: 12px; flex-shrink: 0; background: var(--soft); color: var(--text); border: 1px solid var(--line); font-size: 17px; }
+    .icon-btn.listening { background: var(--yt); color: #fff; animation: pulse 1s infinite; }
+
+    /* Shield */
+    .shield { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 14px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.32); }
 
     /* Bottom Nav */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(18px);
+      background: rgba(6,10,19,0.94); backdrop-filter: blur(18px);
       border-top: 1px solid var(--line);
       display: grid; grid-template-columns: repeat(4, 1fr);
       padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); gap: 6px;
     }
-    nav button { background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; flex-direction: column; gap: 3px; padding: 7px 4px; border-radius: 12px; }
-    nav button .ico { font-size: 18px; line-height: 1; }
-    nav button.active { color: #fff; background: linear-gradient(135deg, rgba(124,58,237,0.32), rgba(59,130,246,0.22)); }
+    nav button { background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; flex-direction: column; gap: 3px; padding: 8px 4px; border-radius: 13px; }
+    nav button .ico { font-size: 19px; line-height: 1; }
+    nav button.active { color: #fff; background: linear-gradient(135deg, rgba(124,58,237,0.34), rgba(37,99,235,0.24)); }
 
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin: 12px 0 5px; }
     .toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 50;
       background: #10b981; color: #052e16; font-weight: 800; font-size: 12.5px;
-      padding: 9px 16px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
       opacity: 0; pointer-events: none; transition: opacity .25s ease;
     }
     .toast.show { opacity: 1; }
-    .conn-warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; border-radius: 13px; padding: 11px 13px; font-size: 12.5px; margin-bottom: 12px; }
     code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 5px; font-size: 11.5px; }
   </style>
 </head>
@@ -173,24 +201,58 @@
   <header>
     <div class="brand">
       <div class="logo">✦</div>
-      <div>
+      <div style="min-width:0">
         <h1>AI Studio Manager</h1>
-        <div class="mini" id="syncTime">Tap Refresh to sync live stats</div>
+        <div class="mini" id="syncTime">Ready to connect</div>
       </div>
     </div>
-    <span id="statusPill" class="status-chip paused"><span class="dot"></span><span id="statusText">PAUSED</span></span>
+    <div class="hdr-right">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">TA/EN</button>
+      <span id="statusPill" class="status-chip setup" onclick="openTab('settings', document.querySelectorAll('nav button')[3])"><span class="dot"></span><span id="statusText">CONNECT</span></span>
+    </div>
   </header>
 
-  <div id="toast" class="toast">Saved!</div>
+  <div id="toast" class="toast">Done!</div>
 
-  <!-- TAB 1: DASHBOARD -->
+  <!-- TAB 1: HOME -->
   <main id="tab-home" class="active">
-    <div id="connectBanner" class="conn-warn" style="display:none">
-      <b>One-time Phone Link:</b> Open <b>Connect</b> tab → paste your GitHub token &amp; Gemini API key (stored <b>only on this phone</b>) to unlock live stats, Pause/Start &amp; voice Gemini chat!
+    <!-- Friendly 3-Step Setup Card (auto-hides once connected!) -->
+    <div id="connectBanner" class="card setup-card" style="display:none">
+      <div class="section-title" style="margin-bottom:4px">
+        <span data-ta="👋 Phone Connect (1-Time Only)" data-en="👋 Connect Phone (1-Time Only)">👋 Phone Connect (1-Time Only)</span>
+      </div>
+      <div class="sub" data-ta="Un repo private-aa irukku — phone-la live stats & control paaka oru thadavai key paste pannunga (indha phone-la mattum safe-aa save aagum)." data-en="Your repo is private — paste your token once to unlock live stats, Start/Pause & voice Gemini (saved ONLY on this phone)."></div>
+      <div class="step-row">
+        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">1</span><span class="sub" style="color:#e2e8f0" data-ta="GitHub Token eduthuko (YT-NP Read & Write)" data-en="Create GitHub Token (YT-NP Read & Write)"></span></div>
+        <a class="btn-link btn-ghost btn-sm" href="https://github.com/settings/personal-access-tokens/new" target="_blank">Open →</a>
+      </div>
+      <div class="step-row">
+        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">2</span><span class="sub" style="color:#e2e8f0" data-ta="Gemini API Key eduthuko (Voice chat-ku)" data-en="Get Gemini API Key (for voice chat)"></span></div>
+        <a class="btn-link btn-ghost btn-sm" href="https://aistudio.google.com/apikey" target="_blank">Open →</a>
+      </div>
+      <button class="btn-grad" style="width:100%;margin-top:10px" onclick="openTab('settings', document.querySelectorAll('nav button')[3])" data-ta="⚙️ Connect Tab Open Pannu →" data-en="⚙️ Open Connect Tab →"></button>
     </div>
 
+    <!-- Daily Auto-Pilot Control -->
+    <div class="card hero">
+      <div class="row">
+        <div>
+          <div style="font-weight:800;font-size:15.5px" data-ta="Daily Auto-Pilot" data-en="Daily Auto-Pilot">Daily Auto-Pilot</div>
+          <div class="sub" id="nextRunText" style="color:#e2e8f0">Calculating next run...</div>
+        </div>
+        <button id="togglePauseBtn" class="btn-ok" onclick="togglePause()">▶ Start</button>
+      </div>
+      <div class="actions-row">
+        <button class="btn-grad" onclick="runBatchNow()" data-ta="⚡ Run Now (2 Shorts)" data-en="⚡ Run Now (2 Shorts)"></button>
+        <button class="btn-ghost" onclick="loadRemote(true)" data-ta="↻ Refresh Live" data-en="↻ Refresh Live"></button>
+        <a class="btn-link btn-ghost" href="https://studio.youtube.com" target="_blank">▶ YouTube Studio</a>
+        <a class="btn-link btn-ghost" href="https://github.com/nareshkanna205-beep/YT-NP/actions" target="_blank">⚡ Actions Logs</a>
+      </div>
+    </div>
+
+    <!-- Side-by-side Rings -->
     <div class="grid2">
-      <div class="card ring-card">
+      <div class="card ring-card" style="margin-bottom:12px">
         <div class="ring" id="ytRing" style="--pct:0%"><span id="ytPct">0%</span></div>
         <div>
           <div class="sub">YouTube Shorts</div>
@@ -198,7 +260,7 @@
           <div class="sub" id="ytRemain">Today</div>
         </div>
       </div>
-      <div class="card ring-card">
+      <div class="card ring-card" style="margin-bottom:12px">
         <div class="ring ig" id="igRing" style="--pct:0%"><span id="igPct">0%</span></div>
         <div>
           <div class="sub">Instagram Reels</div>
@@ -208,163 +270,192 @@
       </div>
     </div>
 
-    <div class="card hero">
-      <div class="row">
+    <!-- Simple 3 Counters -->
+    <div class="grid3" style="margin-bottom:12px">
+      <div class="stat-box"><b id="pendingCnt">0</b><span data-ta="Pending Queue" data-en="Queued">Pending Queue</span></div>
+      <div class="stat-box"><b id="publishedCnt" style="color:#34d399">0</b><span data-ta="Uploaded" data-en="Published">Uploaded</span></div>
+      <div class="stat-box"><b id="skippedCnt" style="color:#fbbf24">0</b><span data-ta="AI Blocked" data-en="AI Blocked">AI Blocked</span></div>
+    </div>
+
+    <!-- Strike Safety Shield -->
+    <div class="card" style="padding:12px 13px">
+      <div class="shield">
+        <div style="font-size:24px">🛡️</div>
         <div>
-          <div style="font-weight:800;font-size:14.5px">Daily Auto-Pilot Control</div>
-          <div class="sub" id="nextRunText">Next run: calculating...</div>
+          <div style="font-size:13px;font-weight:800;color:#6ee7b7" data-ta="Strike Shield ACTIVE — 0 Strikes!" data-en="Strike Shield ACTIVE — 0 Strikes!">Strike Shield ACTIVE — 0 Strikes!</div>
+          <div class="sub" style="color:#cbd5e1" data-ta="Gemini Vision ovvoru video-vum check pannuthu: explicit/harm/promo watermark irundha auto-block pannum." data-en="Gemini Vision inspects frames before every upload and blocks explicit, harmful, or watermarked promo clips."></div>
         </div>
-        <button id="togglePauseBtn" class="btn-ok" onclick="togglePause()">Start Daily</button>
-      </div>
-      <div class="actions-row">
-        <button class="btn-ghost" onclick="loadRemote(true)">↻ Sync Live Now</button>
-        <a class="btn-link btn-ghost" href="https://studio.youtube.com" target="_blank">▶ YouTube Studio</a>
-        <a class="btn-link btn-ghost" href="https://github.com/nareshkanna205-beep/YT-NP/actions/workflows/daily_shorts_reels.yml" target="_blank">⚡ Actions Logs</a>
-        <button class="btn-ghost" onclick="openTab('chat', document.querySelectorAll('nav button')[1])">🎙 Ask Gemini</button>
       </div>
     </div>
 
-    <div class="grid3">
-      <div class="stat-box"><b id="pendingCnt">0</b><span>Queued</span></div>
-      <div class="stat-box"><b id="publishedCnt">0</b><span>Published</span></div>
-      <div class="stat-box"><b id="skippedCnt">0</b><span>AI Blocked</span></div>
-    </div>
-    <div style="height:12px"></div>
-
+    <!-- Monetization Goal Tracker -->
     <div class="card">
       <div class="section-title">
-        <span>💰 Monetization Goals (YT &amp; IG)</span>
-        <span class="sub" id="yppTierLbl">YPP Tracker</span>
+        <span data-ta="💰 Monetization Goal (YT & IG)" data-en="💰 Monetization Goals (YT & IG)">💰 Monetization Goal (YT &amp; IG)</span>
+        <span class="sub" id="totalViewsChip">0 views</span>
       </div>
-      <div class="sub" style="margin-bottom:8px;color:#e2e8f0">
+      <div class="sub" style="margin-bottom:10px;color:#e2e8f0">
         <b>YouTube Subs:</b> <span id="subNow">0</span> / 1,000 <span class="sub">(500 = Fan Funding)</span>
-        <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:4px"><div id="subBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#10b981)"></div></div>
+        <div class="bar-bg"><div id="subBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#10b981)"></div></div>
       </div>
-      <div class="sub" style="margin-bottom:8px;color:#e2e8f0">
-        <b>YouTube Shorts Views (90d):</b> <span id="view90Now">0</span> / 10M <span class="sub">(3M = Tier 1 · Feb 2027 new = 20M)</span>
-        <div style="height:7px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;margin-top:4px"><div id="viewBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff3b5c,#f59e0b)"></div></div>
+      <div class="sub" style="margin-bottom:10px;color:#e2e8f0">
+        <b>YT Shorts Views (90d):</b> <span id="view90Now">0</span> / 10M <span class="sub">(3M = Tier 1 · Feb 2027 new = 20M)</span>
+        <div class="bar-bg"><div id="viewBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#ff3b5c,#f59e0b)"></div></div>
       </div>
-      <div class="sub" id="goalEstimate" style="padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid var(--line);margin-bottom:8px">
-        Calculating videos needed at 10 Shorts/day...
+      <div class="sub" id="goalEstimate" style="padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.6);border:1px solid var(--line);margin-bottom:8px">
+        Connect to view live subs, views &amp; videos remaining.
       </div>
-      <div class="sub" id="igGoalLine" style="padding:8px 10px;border-radius:10px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.28);color:#fbcfe8">
-        <b>Instagram India Goals:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).
+      <div class="sub" id="igGoalLine" style="padding:9px 11px;border-radius:11px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);color:#fbcfe8">
+        <b>Instagram India:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).
       </div>
     </div>
 
+    <!-- Recent Published Shorts -->
     <div class="card">
       <div class="section-title">
-        <span>🧠 Gemini Daily Coach</span>
-        <span class="sub" id="totalViewsChip">0 total views</span>
+        <span data-ta="🚀 Recent Uploads" data-en="🚀 Recent Uploads">🚀 Recent Uploads</span>
+        <span class="sub" data-ta="Auto-playlisted" data-en="Auto-playlisted">Auto-playlisted</span>
       </div>
-      <div class="sub" id="coachSummary" style="color:#e2e8f0">Connect GitHub token to view live daily AI reach strategy &amp; next-day tips.</div>
-      <div id="coachTips" style="margin-top:8px"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title"><span>🎯 Active Categories (1-Tap Toggle)</span><span class="sub">Auto-rotated</span></div>
-      <div class="cat-grid" id="catToggles"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title"><span>🚀 Recent Published Shorts</span><span class="sub">Auto-playlisted</span></div>
       <div id="recentList" class="sub">Sync to load recent Shorts.</div>
     </div>
+
+    <!-- Collapsible Advanced Sections (keeps Home clean!) -->
+    <details class="card">
+      <summary><span data-ta="🧠 Gemini Daily Coach & Tips" data-en="🧠 Gemini Daily Coach & Tips">🧠 Gemini Daily Coach &amp; Tips</span></summary>
+      <div class="details-body">
+        <div class="sub" id="coachSummary" style="color:#e2e8f0">Connect GitHub token to view live daily AI reach strategy.</div>
+        <div id="coachTips" style="margin-top:8px"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span data-ta="🎯 Categories On / Off (1-Tap)" data-en="🎯 Active Categories (1-Tap)">🎯 Categories On / Off (1-Tap)</span></summary>
+      <div class="details-body">
+        <div class="sub" style="margin-bottom:8px" data-ta="Tap panni category on/off pannalaam — automatic-aa rotate aagum." data-en="Tap any pill to toggle category on or off (auto-rotated)."></div>
+        <div class="cat-grid" id="catToggles"></div>
+      </div>
+    </details>
   </main>
 
   <!-- TAB 2: DIRECT GEMINI VOICE CHAT -->
   <main id="tab-chat">
     <div class="card chat-wrap" style="margin-bottom:0">
       <div class="chip-scroll">
-        <span class="chip" onclick="sendChat('Innaiku full status sollu')">📊 Today status</span>
+        <span class="chip" onclick="sendChat('Innaiku full status sollu')">📊 Status</span>
         <span class="chip" onclick="sendChat('Endha category nalla reach aaguthu?')">🔥 Top reach</span>
+        <span class="chip" onclick="sendChat('Monetization-ku innum evlo venum?')">💰 Goals</span>
         <span class="chip" onclick="sendChat('Pause daily uploads')">⏸ Pause</span>
         <span class="chip" onclick="sendChat('Start daily uploads')">▶ Resume</span>
         <span class="chip" onclick="sendChat('Set daily limit 10')">10/day</span>
-        <span class="chip" onclick="sendChat('Set daily limit 5')">5/day</span>
         <span class="chip" onclick="sendChat('Next video ideas sollu')">💡 Ideas</span>
       </div>
       <div class="chat-log" id="chatLog">
-        <div class="bubble bot">Vanakkam! Naan unga direct Gemini AI Social Manager ✨\n\nType pannalaam illana 🎙 mic tap panni Tamil / Tanglish / English-la pesalaam — daily status, top reach, pause/resume, playlist &amp; limit ellam inga irundhe control pannalaam!</div>
+        <div class="bubble bot">Vanakkam! Naan unga Gemini AI Manager ✨\n\nType pannalaam illa 🎙 mic tap panni Tanglish / Tamil / English-la pesalaam. Naan 🔊 voice-laye reply pannuven!</div>
       </div>
       <form class="chat-bar" onsubmit="event.preventDefault(); sendChat(document.getElementById('chatInput').value);">
-        <button type="button" class="mic-btn" id="micBtn" title="Speak to Gemini" onclick="toggleVoice()">🎙</button>
-        <button type="button" class="mic-btn" id="spkBtn" title="Gemini Voice Reply ON/OFF" onclick="toggleSpeak()">🔊</button>
-        <input id="chatInput" placeholder="Talk to Gemini..." autocomplete="off" />
-        <button type="submit" class="btn-grad">Send</button>
+        <button type="button" class="icon-btn" id="micBtn" title="Speak" onclick="toggleVoice()">🎙</button>
+        <button type="button" class="icon-btn" id="spkBtn" title="Voice reply ON/OFF" onclick="toggleSpeak()">🔊</button>
+        <input id="chatInput" placeholder="Ask Gemini anything..." autocomplete="off" />
+        <button type="submit" class="btn-grad" style="padding:11px 13px">Send</button>
       </form>
       <div class="sub" id="geminiModeNote" style="margin-top:6px;text-align:center"></div>
     </div>
   </main>
 
-  <!-- TAB 3: QUEUE -->
+  <!-- TAB 3: QUEUE & STUDIO UPLOAD -->
   <main id="tab-queue">
     <div class="card">
-      <div class="section-title"><span>📤 AI Studio Drop-Zone (Upload Any Video)</span><span class="sub">Auto-Edit + BGM + Thumb</span></div>
+      <div class="section-title">
+        <span data-ta="📤 Upload Your Video (AI Edit)" data-en="📤 Upload Your Video (AI Edit)">📤 Upload Your Video (AI Edit)</span>
+        <span class="sub">≤ 25 MB</span>
+      </div>
       <div id="dropZone" onclick="document.getElementById('filePicker').click()"
            ondragover="event.preventDefault(); this.style.borderColor='#7c3aed'"
            ondragleave="this.style.borderColor='rgba(148,163,184,0.3)'"
            ondrop="event.preventDefault(); handleDropFile(event.dataTransfer.files[0])"
-           style="border:2px dashed rgba(148,163,184,0.3);border-radius:14px;padding:18px;text-align:center;cursor:pointer;background:rgba(15,23,42,0.4)">
-        <div style="font-size:24px;margin-bottom:4px">🎬</div>
-        <div style="font-size:13px;font-weight:700">Tap or Drag Video Here (≤ 25 MB)</div>
-        <div class="sub">Uploads to <code>YT-NP/inbox</code> → AI edits, adds BGM, thumbnail &amp; publishes!</div>
+           style="border:2px dashed rgba(148,163,184,0.35);border-radius:16px;padding:20px;text-align:center;cursor:pointer;background:rgba(15,23,42,0.45)">
+        <div style="font-size:28px;margin-bottom:5px">🎬</div>
+        <div style="font-size:13.5px;font-weight:800" data-ta="Inga Tap / Drag Panni Video Podu" data-en="Tap or Drag Video Here">Inga Tap / Drag Panni Video Podu</div>
+        <div class="sub" style="margin-top:3px">Uploads to <code>YT-NP/inbox</code> for AI editing, BGM &amp; thumbnail!</div>
         <input id="filePicker" type="file" accept="video/mp4,video/quicktime" style="display:none" onchange="handleDropFile(this.files[0])" />
       </div>
       <div id="uploadMsg" class="sub" style="margin-top:8px"></div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>🎬 Top AI-Ranked Upcoming Queue</span><span class="sub" id="queueCountLbl"></span></div>
-      <input id="queueSearch" placeholder="Filter by category or filename..." oninput="renderQueue()" style="width:100%;margin-bottom:10px" />
-      <div id="queueList" class="sub">Sync to load AI-ranked upcoming videos.</div>
+      <div class="section-title">
+        <span data-ta="🎬 Next Videos (AI Ranked)" data-en="🎬 Upcoming Queue (AI Ranked)">🎬 Next Videos (AI Ranked)</span>
+        <span class="sub" id="queueCountLbl"></span>
+      </div>
+      <div class="chip-scroll" id="queueCatChips"></div>
+      <input id="queueSearch" placeholder="Search video name..." oninput="renderQueue()" style="margin-bottom:10px" />
+      <div id="queueList" class="sub">Sync to load upcoming videos.</div>
     </div>
   </main>
 
-  <!-- TAB 4: CONNECT / SETTINGS -->
+  <!-- TAB 4: CONNECT & SETTINGS -->
   <main id="tab-settings">
     <div class="card">
-      <div class="section-title"><span>🔗 Connect Your Phone (Private &amp; Local)</span></div>
-      <div class="sub">Tokens are stored <b>ONLY in this phone's browser storage</b> — never uploaded or exposed anywhere.</div>
+      <div class="section-title">
+        <span data-ta="🔗 Connect Phone (Safe & Local)" data-en="🔗 Connect Phone (Safe & Local)">🔗 Connect Phone (Safe &amp; Local)</span>
+      </div>
+      <div class="sub" data-ta="Unga keys indha phone browser-la mattum save aagum. Yaarukkume share aagathu." data-en="Stored ONLY inside this phone's browser — never sent anywhere else."></div>
 
-      <label>GitHub Repository</label>
+      <label>GitHub Repo</label>
       <input id="cfgRepo" value="nareshkanna205-beep/YT-NP" />
 
-      <label>GitHub Fine-Grained Token (<code>Contents: Read &amp; Write</code> on <code>YT-NP</code>)</label>
-      <input id="cfgToken" type="password" placeholder="github_pat_..." />
+      <label style="display:flex;justify-content:space-between;align-items:center">
+        <span>GitHub Token (<code>Contents: R/W</code>)</span>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:11.5px">Get token →</a>
+      </label>
+      <div class="input-wrap">
+        <input id="cfgToken" type="password" placeholder="github_pat_..." />
+        <button type="button" class="icon-btn" onclick="togglePw('cfgToken')">👁</button>
+      </div>
 
-      <label>Gemini API Key (Direct live Gemini chat inside this tab)</label>
-      <input id="cfgGemini" type="password" placeholder="AIza..." />
+      <label style="display:flex;justify-content:space-between;align-items:center">
+        <span>Gemini API Key (Voice AI Chat)</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:11.5px">Get key →</a>
+      </label>
+      <div class="input-wrap">
+        <input id="cfgGemini" type="password" placeholder="AIza..." />
+        <button type="button" class="icon-btn" onclick="togglePw('cfgGemini')">👁</button>
+      </div>
 
       <div class="grid2">
         <div>
-          <label>Min Reach Score (0–100)</label>
+          <label>Min AI Score (0–100)</label>
           <input id="cfgMinScore" type="number" min="0" max="100" value="70" />
         </div>
         <div>
-          <label>Daily Limit (per platform)</label>
+          <label>Daily Limit / Platform</label>
           <input id="cfgDailyLimit" type="number" min="1" max="30" value="10" />
         </div>
       </div>
 
       <div class="actions-row" style="margin-top:14px">
-        <button class="btn-grad" onclick="saveSettings()">Save &amp; Sync</button>
-        <button class="btn-ghost" onclick="saveRemoteConfigFromInputs()">Update Config</button>
+        <button class="btn-grad" onclick="saveSettings()">Save &amp; Connect</button>
+        <button class="btn-ghost" onclick="saveRemoteConfigFromInputs()">Update Limits</button>
       </div>
+      <button class="btn-danger" style="width:100%;margin-top:8px" onclick="clearLocalKeys()" data-ta="Clear Keys From This Phone" data-en="Clear Keys From This Phone"></button>
       <div id="settingsMsg" class="sub" style="margin-top:10px"></div>
     </div>
 
     <div class="card">
-      <div class="section-title"><span>📱 Install as Phone App</span></div>
-      <div class="sub">In Chrome on Android: tap <b>⋮ → Add to Home screen</b> for one-tap full-screen studio app access!</div>
-      <div class="sub" style="margin-top:8px"><b>Instagram Reels Setup:</b> Add <code>IG_USER_ID</code>, <code>META_ACCESS_TOKEN</code>, <code>META_APP_ID</code>, <code>META_APP_SECRET</code> + Cloudflare R2 secrets in GitHub Settings to activate 10 Reels/day automatically.</div>
+      <div class="section-title"><span>📱 Add To Phone Home Screen</span></div>
+      <div class="sub" data-ta="Chrome-la mela ⋮ tap panni → Add to Home screen press pannunga. Full app maari open aagum!" data-en="In Chrome: tap ⋮ → Add to Home screen for instant full-screen app access!"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>📸 Instagram Reels Auto-Upload</span></div>
+      <div class="sub">GitHub Secrets-la <code>IG_USER_ID</code>, <code>META_ACCESS_TOKEN</code>, <code>META_APP_ID</code>, <code>META_APP_SECRET</code> + Cloudflare R2 keys add pannina udane 10 Reels/day start aagum!</div>
     </div>
   </main>
 
   <nav>
-    <button class="active" onclick="openTab('home', this)"><span class="ico">📊</span><span>Home</span></button>
-    <button onclick="openTab('chat', this)"><span class="ico">✨</span><span>Gemini</span></button>
-    <button onclick="openTab('queue', this)"><span class="ico">🎬</span><span>Queue</span></button>
+    <button class="active" onclick="openTab('home', this)"><span class="ico">🏠</span><span data-ta="Home" data-en="Home">Home</span></button>
+    <button onclick="openTab('chat', this)"><span class="ico">🎙</span><span>Gemini</span></button>
+    <button onclick="openTab('queue', this)"><span class="ico">🎬</span><span data-ta="Studio" data-en="Studio">Studio</span></button>
     <button onclick="openTab('settings', this)"><span class="ico">⚙️</span><span>Connect</span></button>
   </nav>
 
@@ -372,8 +463,29 @@
     const ALL_CATS = ["Nature", "Space", "Stickman", "AI Hulk", "Mini AI Worker", "Trading Tips", "AI Health", "Horror", "Funny Baby"];
     const RUN_HOURS_IST = [8, 11, 14, 18, 21];
     let STATE = { status: null, config: null, configSha: null, chatHistory: [] };
+    let queueCatFilter = 'All';
     let recog = null;
     let voiceReplyOn = localStorage.getItem('ai_mgr_speak') !== '0';
+    let LANG = localStorage.getItem('ai_mgr_lang') || 'ta';
+
+    function applyLang() {
+      document.querySelectorAll('[data-ta]').forEach(el => {
+        el.textContent = el.getAttribute(LANG === 'ta' ? 'data-ta' : 'data-en');
+      });
+      document.getElementById('langBtn').textContent = LANG === 'ta' ? 'தமிழ்/TA' : 'EN';
+    }
+
+    function toggleLang() {
+      LANG = LANG === 'ta' ? 'en' : 'ta';
+      localStorage.setItem('ai_mgr_lang', LANG);
+      applyLang();
+      toast(LANG === 'ta' ? 'Tanglish mode ON' : 'English mode ON');
+    }
+
+    function togglePw(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
 
     function updateSpeakBtn() {
       const b = document.getElementById('spkBtn');
@@ -387,7 +499,7 @@
       localStorage.setItem('ai_mgr_speak', voiceReplyOn ? '1' : '0');
       updateSpeakBtn();
       if (!voiceReplyOn && window.speechSynthesis) window.speechSynthesis.cancel();
-      toast(voiceReplyOn ? 'Gemini voice reply ON' : 'Gemini voice reply OFF');
+      toast(voiceReplyOn ? 'Voice reply ON' : 'Voice reply OFF');
     }
 
     function speakText(text) {
@@ -405,7 +517,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
+      setTimeout(() => el.classList.remove('show'), 2300);
     }
 
     function openTab(id, btn) {
@@ -413,6 +525,7 @@
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function getAuth() {
@@ -423,30 +536,48 @@
       };
     }
 
+    function clearLocalKeys() {
+      if (!confirm('Clear saved GitHub token & Gemini key from this phone?')) return;
+      localStorage.removeItem('ai_mgr_token');
+      localStorage.removeItem('ai_mgr_gemini');
+      document.getElementById('cfgToken').value = '';
+      document.getElementById('cfgGemini').value = '';
+      STATE.status = null; STATE.config = null; STATE.configSha = null;
+      document.getElementById('settingsMsg').textContent = 'Cleared from this phone.';
+      updateGeminiNote(); renderAll();
+      toast('Keys cleared');
+    }
+
     function updateGeminiNote() {
       const { gemini } = getAuth();
       document.getElementById('geminiModeNote').textContent = gemini
-        ? '● Live Gemini API connected directly (Tanglish + Tamil + English + voice!)'
-        : '○ Add Gemini API key in Connect tab for full conversational AI replies.';
+        ? '● Live Gemini API connected (Tanglish + Tamil + English + voice!)'
+        : '○ Add Gemini API key in Connect tab for full voice AI replies.';
     }
 
     function calcNextRunIST() {
       const now = new Date();
       const istMs = now.getTime() + (330 + now.getTimezoneOffset()) * 60000;
       const ist = new Date(istMs);
-      const curH = ist.getHours() + ist.getMinutes() / 60;
-      const nextH = RUN_HOURS_IST.find(h => h > curH);
-      const label = nextH !== undefined
-        ? `Today ${nextH > 12 ? nextH - 12 : nextH}:00 ${nextH >= 12 ? 'PM' : 'AM'} IST`
-        : 'Tomorrow 8:00 AM IST';
-      document.getElementById('nextRunText').textContent = `Next batch: ${label}`;
+      const curMin = ist.getHours() * 60 + ist.getMinutes();
+      const nextH = RUN_HOURS_IST.find(h => h * 60 > curMin);
+      let diffMin, label;
+      if (nextH !== undefined) {
+        diffMin = nextH * 60 - curMin;
+        label = `${nextH > 12 ? nextH - 12 : nextH}:00 ${nextH >= 12 ? 'PM' : 'AM'} IST`;
+      } else {
+        diffMin = (24 * 60 - curMin) + RUN_HOURS_IST[0] * 60;
+        label = `Tomorrow 8:00 AM IST`;
+      }
+      const hrs = Math.floor(diffMin / 60), mins = diffMin % 60;
+      document.getElementById('nextRunText').textContent = `Next batch: ${label} (in ${hrs}h ${mins}m)`;
     }
 
     function saveSettings() {
       localStorage.setItem('ai_mgr_repo', document.getElementById('cfgRepo').value.trim());
       localStorage.setItem('ai_mgr_token', document.getElementById('cfgToken').value.trim());
       localStorage.setItem('ai_mgr_gemini', document.getElementById('cfgGemini').value.trim());
-      document.getElementById('settingsMsg').textContent = 'Saved privately on this phone. Syncing...';
+      document.getElementById('settingsMsg').textContent = 'Saved safely! Syncing live status...';
       updateGeminiNote();
       toast('Saved! Syncing...');
       loadRemote(true);
@@ -483,12 +614,28 @@
       return { ok: true };
     }
 
+    async function runBatchNow() {
+      const { repo, token } = getAuth();
+      if (!token) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Add GitHub token first!'); return; }
+      try {
+        const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily_shorts_reels.yml/dispatches`, {
+          method: 'POST',
+          headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ref: 'main', inputs: { batch_count: '2' } })
+        });
+        if (r.status === 204) toast('Started! 2 Shorts publishing now 🚀');
+        else toast('Need Actions: Write permission (HTTP ' + r.status + ')');
+      } catch (e) {
+        toast('Error: ' + e.message);
+      }
+    }
+
     async function saveRemoteConfigFromInputs() {
       if (!STATE.config) { toast('Connect GitHub token first!'); return; }
       const minS = Math.min(100, Math.max(0, parseInt(document.getElementById('cfgMinScore').value, 10) || 70));
       const dLim = Math.min(30, Math.max(1, parseInt(document.getElementById('cfgDailyLimit').value, 10) || 10));
       const res = await ghPutConfig({ ...STATE.config, min_reach_score: minS, daily_yt_limit: dLim, daily_ig_limit: dLim }, `chore(manager): update limits (${dLim}/day, min=${minS})`);
-      toast(res.ok ? 'Config updated live!' : res.note);
+      toast(res.ok ? 'Limits updated live!' : res.note);
       renderAll();
     }
 
@@ -498,10 +645,12 @@
       try {
         const s = await ghGet('status.json');
         STATE.status = s.json;
-        if (showToastMsg) toast('Live status synced!');
+        document.getElementById('settingsMsg').textContent = token ? '✅ Connected live to YT-NP!' : '';
+        if (showToastMsg) toast('Live status synced ✅');
       } catch (e) {
-        document.getElementById('syncTime').textContent = 'Connect GitHub token to sync';
-        if (showToastMsg) toast('Need GitHub token in Connect tab');
+        document.getElementById('syncTime').textContent = token ? 'Check token permissions' : 'Tap Connect to link phone';
+        if (token) document.getElementById('settingsMsg').textContent = 'Sync failed: ' + e.message;
+        if (showToastMsg) toast(token ? 'Token check needed' : 'Add token in Connect tab');
       }
       try {
         const c = await ghGet('manager_config.json');
@@ -518,11 +667,10 @@
       const s = STATE.status || {};
       const c = STATE.config || {};
       const paused = c.paused ?? s.paused ?? true;
-
       const { token } = getAuth();
       const pill = document.getElementById('statusPill');
       if (!token && !STATE.status) {
-        pill.className = 'status-chip paused';
+        pill.className = 'status-chip setup';
         document.getElementById('statusText').textContent = 'CONNECT';
       } else {
         pill.className = 'status-chip ' + (paused ? 'paused' : 'live');
@@ -530,8 +678,13 @@
       }
 
       const btn = document.getElementById('togglePauseBtn');
-      btn.textContent = paused ? '▶ Start Daily' : '⏸ Pause';
-      btn.className = paused ? 'btn-ok' : 'btn-warn';
+      if (!token && !STATE.status) {
+        btn.textContent = '🔗 Link';
+        btn.className = 'btn-grad';
+      } else {
+        btn.textContent = paused ? '▶ Start' : '⏸ Pause';
+        btn.className = paused ? 'btn-ok' : 'btn-warn';
+      }
 
       const ytT = s.yt_today || 0, ytL = c.daily_yt_limit || s.yt_daily_limit || 10;
       const igT = s.ig_today || 0, igL = c.daily_ig_limit || s.ig_daily_limit || 10;
@@ -547,16 +700,16 @@
       document.getElementById('igLimit').textContent = igL;
       document.getElementById('igPct').textContent = igP + '%';
       document.getElementById('igRing').style.setProperty('--pct', igP + '%');
-      document.getElementById('igState').textContent = s.ig_configured ? 'Connected' : 'Add Meta+R2 keys';
+      document.getElementById('igState').textContent = s.ig_configured ? 'Connected' : 'Add Meta+R2';
 
       document.getElementById('pendingCnt').textContent = s.pending_count ?? 0;
       document.getElementById('publishedCnt').textContent = s.published_count ?? 0;
       document.getElementById('skippedCnt').textContent = s.skipped_count ?? 0;
       document.getElementById('syncTime').textContent = s.updated_at
         ? 'Synced ' + new Date(s.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : 'Ready to sync';
+        : (token ? 'Ready to sync' : 'Tap Connect to link phone');
 
-      // Monetization Goal Tracker (live YT + IG stats + exact remaining!)
+      // Monetization Goals
       const cs = s.analytics?.channel_stats || {};
       const igs = s.analytics?.ig_stats || {};
       const subs = cs.subscribers ?? 0;
@@ -572,14 +725,14 @@
       const vidsNeeded = Math.ceil(remViews / avgViews);
       const estDays = Math.ceil(vidsNeeded / Math.max(1, ytL));
       document.getElementById('goalEstimate').innerHTML =
-        `<b>YouTube Studio Videos:</b> ${ytVideosTot.toLocaleString()} total · <b>${remSubs.toLocaleString()} subs</b> &amp; <b>${remViews.toLocaleString()} views</b> left for 10M!<br>` +
-        `<span class="sub">At ~${avgViews.toLocaleString()} avg views/Short: ~${vidsNeeded.toLocaleString()} Shorts (~${estDays}d at ${ytL}/day). Viral Shorts speed this up!</span>`;
+        `<b>YouTube Studio Videos:</b> ${ytVideosTot.toLocaleString()} · <b>${remSubs.toLocaleString()} subs</b> &amp; <b>${remViews.toLocaleString()} views</b> left for 10M!<br>` +
+        `<span class="sub">At ~${avgViews.toLocaleString()} avg/Short: ~${vidsNeeded.toLocaleString()} Shorts (~${estDays}d at ${ytL}/day).</span>`;
 
       const igF = igs.followers ?? null;
       const igM = igs.media_count ?? null;
       document.getElementById('igGoalLine').innerHTML = igF !== null
-        ? `<b>IG Studio (@${igs.username || 'account'}):</b> ${igF.toLocaleString()} followers · ${igM} Reels · <b>${Math.max(0, 500 - igF)} left</b> for Gifts, <b>${Math.max(0, 1000 - igF)} left</b> for Brand Deals.`
-        : `<b>Instagram Studio:</b> Connect Meta keys in GitHub Secrets for live follower &amp; Reel counts (500 = Gifts · 1,000+ = Brand Deals · 10,000 = Subs).`;
+        ? `<b>IG Studio (@${igs.username || 'account'}):</b> ${igF.toLocaleString()} followers · ${igM} Reels · <b>${Math.max(0, 500 - igF)} left</b> (Gifts), <b>${Math.max(0, 1000 - igF)} left</b> (Brand Deals).`
+        : `<b>Instagram Studio:</b> Add Meta+R2 keys in GitHub Secrets for live follower &amp; Reel counts.`;
 
       document.getElementById('totalViewsChip').textContent = `${totViews.toLocaleString()} views`;
       const strat = s.daily_strategy;
@@ -587,13 +740,13 @@
       document.getElementById('coachTips').innerHTML = (strat?.next_actions || [])
         .map(t => `<div class="sub" style="padding:4px 0;color:#cbd5e1">• ${t}</div>`).join('');
 
-      // Category toggle pills
+      // Categories
       const enabled = new Set(c.enabled_categories || ALL_CATS);
       document.getElementById('catToggles').innerHTML = ALL_CATS.map(cat =>
         `<span class="cat-pill ${enabled.has(cat) ? 'on' : ''}" onclick="toggleCategory('${cat}')">${enabled.has(cat) ? '✓ ' : '+ '}${cat}</span>`
       ).join('');
 
-      // Recent published with clickable YouTube links
+      // Recent Uploads
       const rec = s.recent_published || [];
       document.getElementById('recentList').innerHTML = rec.length
         ? rec.map(r => {
@@ -608,13 +761,24 @@
           }).join('')
         : 'No Shorts published yet.';
 
+      renderQueueChips();
       renderQueue();
+    }
+
+    function renderQueueChips() {
+      const box = document.getElementById('queueCatChips');
+      if (!box) return;
+      const cats = ['All', ...ALL_CATS];
+      box.innerHTML = cats.map(c =>
+        `<span class="chip ${queueCatFilter === c ? 'active' : ''}" onclick="queueCatFilter='${c}'; renderQueueChips(); renderQueue();">${c}</span>`
+      ).join('');
     }
 
     function renderQueue() {
       const q = (document.getElementById('queueSearch')?.value || '').toLowerCase();
       const up = (STATE.status?.top_upcoming || []).filter(it =>
-        !q || (it.OriginalName || '').toLowerCase().includes(q) || (it.Category || '').toLowerCase().includes(q)
+        (queueCatFilter === 'All' || it.Category === queueCatFilter) &&
+        (!q || (it.OriginalName || '').toLowerCase().includes(q) || (it.Category || '').toLowerCase().includes(q))
       );
       document.getElementById('queueCountLbl').textContent = `${up.length} shown`;
       document.getElementById('queueList').innerHTML = up.length
@@ -632,10 +796,10 @@
     }
 
     async function togglePause() {
-      if (!STATE.config) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Add GitHub token first!'); return; }
+      if (!STATE.config) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Link GitHub token first!'); return; }
       const next = { ...STATE.config, paused: !STATE.config.paused };
       const res = await ghPutConfig(next, `chore(manager): set paused=${next.paused}`);
-      toast(res.ok ? (next.paused ? 'Paused daily uploads' : 'Daily uploads LIVE!') : res.note);
+      toast(res.ok ? (next.paused ? 'Daily uploads PAUSED' : 'Daily uploads LIVE!') : res.note);
       renderAll();
     }
 
@@ -644,7 +808,7 @@
       const set = new Set(STATE.config.enabled_categories || ALL_CATS);
       if (set.has(cat)) set.delete(cat); else set.add(cat);
       const res = await ghPutConfig({ ...STATE.config, enabled_categories: Array.from(set) }, `chore(manager): toggle ${cat}`);
-      toast(res.ok ? `${cat} ${set.has(cat) ? 'enabled' : 'disabled'}` : res.note);
+      toast(res.ok ? `${cat} ${set.has(cat) ? 'ON' : 'OFF'}` : res.note);
       renderAll();
     }
 
@@ -702,20 +866,19 @@
       const c = STATE.config || {};
       const { gemini } = getAuth();
 
-      // Instant local commands work even without Gemini key
       if (!gemini) {
         if (q.includes('pause') || q.includes('stop')) {
           if (STATE.config) {
             const res = await ghPutConfig({ ...c, paused: true }, 'chore(manager): pause');
             addBubble(res.ok ? 'Done! Daily uploads paused.' : res.note, 'bot');
-          } else addBubble('Connect tab-la GitHub Token add pannunga to pause/start live.', 'bot');
+          } else addBubble('Connect tab-la GitHub Token add pannunga.', 'bot');
           renderAll(); return;
         }
         if (q.includes('resume') || q.includes('start')) {
           if (STATE.config) {
             const res = await ghPutConfig({ ...c, paused: false }, 'chore(manager): resume');
             addBubble(res.ok ? 'Started! Daily uploads active.' : res.note, 'bot');
-          } else addBubble('Connect tab-la GitHub Token add pannunga to pause/start live.', 'bot');
+          } else addBubble('Connect tab-la GitHub Token add pannunga.', 'bot');
           renderAll(); return;
         }
         if (/limit\s+(\d+)|(\d+)\s*\/\s*day/.test(q)) {
@@ -727,17 +890,15 @@
           } else addBubble('Connect tab-la GitHub Token add pannunga.', 'bot');
           renderAll(); return;
         }
-        addBubble(
-          `📊 Status: ${(c.paused ?? s.paused ?? true) ? 'PAUSED' : 'LIVE'}\n` +
+        const reply = `📊 Status: ${(c.paused ?? s.paused ?? true) ? 'PAUSED' : 'LIVE'}\n` +
           `▶ YT Shorts Today: ${s.yt_today || 0}/${c.daily_yt_limit || 10}\n` +
           `📸 IG Reels Today: ${s.ig_today || 0}/${c.daily_ig_limit || 10}\n` +
-          `🎬 Queue: ${s.pending_count || 0} pending | ${s.skipped_count || 0} blocked\n` +
-          `👀 Views Tracked: ${s.analytics?.total_views || 0}`, 'bot'
-        );
+          `🎬 Queue: ${s.pending_count || 0} pending | ${s.skipped_count || 0} AI blocked\n` +
+          `👀 Views Tracked: ${s.analytics?.total_views || 0}`;
+        addBubble(reply, 'bot'); speakText(reply);
         return;
       }
 
-      // Direct Live Gemini API conversational manager
       const thinking = addBubble('Thinking...', 'bot');
       const liveState = {
         paused: c.paused ?? s.paused ?? true,
@@ -757,7 +918,7 @@
       STATE.chatHistory.push({ role: 'user', parts: [{ text: msg }] });
       const sysPrompt =
         `You are Gemini, the user's friendly Tanglish AI Social Media Manager for YouTube Shorts & Instagram Reels. ` +
-        `Reply naturally, concisely, and helpfully (match user's language: Tanglish/Tamil/English). ` +
+        `Reply naturally, concisely, and clearly (match user's language: Tanglish/Tamil/English). ` +
         `Live channel state JSON: ${JSON.stringify(liveState)}. ` +
         `If the user explicitly asks to pause/resume/change daily limit, include ONE action tag at the very end: ` +
         `[ACTION:PAUSE], [ACTION:RESUME], or [ACTION:LIMIT:<number>].`;
@@ -792,10 +953,10 @@
       const { repo, token } = getAuth();
       if (!token) { msgEl.textContent = 'First add your GitHub token in Connect tab!'; openTab('settings', document.querySelectorAll('nav button')[3]); return; }
       if (file.size > 25 * 1024 * 1024) {
-        msgEl.textContent = `File is ${(file.size/1048576).toFixed(1)} MB (>25 MB GitHub direct limit). Upload it to your Drive folder instead — scanner picks it up automatically!`;
+        msgEl.textContent = `File is ${(file.size/1048576).toFixed(1)} MB (>25 MB limit). Put it in your Drive folder instead — scanner picks it up!`;
         return;
       }
-      msgEl.textContent = `Uploading ${file.name} (${(file.size/1048576).toFixed(1)} MB) to AI Studio inbox...`;
+      msgEl.textContent = `Uploading ${file.name} (${(file.size/1048576).toFixed(1)} MB)...`;
       try {
         const buf = await file.arrayBuffer();
         const bytes = new Uint8Array(buf);
@@ -810,7 +971,7 @@
           body: JSON.stringify({ message: `feat(studio): queue uploaded clip ${safeName}`, content: btoa(bin) })
         });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        msgEl.textContent = `✅ Uploaded ${safeName} to YT-NP/yt-auto-uploader/inbox! Ready for AI editing & publishing.`;
+        msgEl.textContent = `✅ Uploaded ${safeName} to inbox!`;
         toast('Video sent to AI Studio!');
       } catch (err) {
         msgEl.textContent = `Upload failed: ${err.message}`;
@@ -820,6 +981,7 @@
     document.getElementById('cfgRepo').value = getAuth().repo;
     document.getElementById('cfgToken').value = getAuth().token;
     document.getElementById('cfgGemini').value = getAuth().gemini;
+    applyLang();
     updateGeminiNote();
     updateSpeakBtn();
     calcNextRunIST();
