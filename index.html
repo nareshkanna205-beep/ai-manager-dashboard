@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>AI Social Manager — Shorts & Reels</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0f1a; --card: #131a2b; --line: #232d45; --text: #f3f6ff;
+      --muted: #8f9bb8; --yt: #ff3b5c; --ig: #e1306c; --ok: #22c55e; --warn: #f59e0b; --accent: #6366f1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(11,15,26,0.92); backdrop-filter: blur(12px);
+      padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+    .pill.paused { background: rgba(245,158,11,0.18); color: var(--warn); }
+    .pill.live { background: rgba(34,197,94,0.18); color: var(--ok); }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; display: none; }
+    main.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { font-size: 26px; font-weight: 800; margin: 4px 0; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .bar { height: 8px; background: #1e2942; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > span { display: block; height: 100%; border-radius: 999px; transition: width .3s; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    button { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .btn-warn { background: var(--warn); color: #451a03; }
+    .btn-ghost { background: #1e2942; color: var(--text); }
+    .chat-log { max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .bubble { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; max-width: 88%; }
+    .bubble.bot { background: #1a2338; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.user { background: var(--accent); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-form { display: flex; gap: 8px; }
+    input, select { flex: 1; background: #0e1424; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { font-size: 12px; background: #1b243b; color: var(--text); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+    .q-item { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .q-item:last-child { border-bottom: 0; }
+    .score { font-weight: 800; font-size: 13px; color: var(--ok); background: rgba(34,197,94,0.14); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,15,26,0.96); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); }
+    nav button { background: transparent; color: var(--muted); font-size: 11px; padding: 6px 2px; border-radius: 8px; }
+    nav button.active { color: #fff; background: rgba(99,102,241,0.22); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Social Manager</h1>
+    <span id="statusPill" class="pill paused">PAUSED</span>
+  </header>
+
+  <main id="tab-home" class="active">
+    <div class="grid">
+      <div class="card">
+        <div class="sub">YouTube Shorts Today</div>
+        <div class="kpi"><span id="ytToday">0</span> / <span id="ytLimit">10</span></div>
+        <div class="bar"><span id="ytBar" style="width:0%;background:var(--yt)"></span></div>
+      </div>
+      <div class="card">
+        <div class="sub">Instagram Reels Today</div>
+        <div class="kpi"><span id="igToday">0</span> / <span id="igLimit">10</span></div>
+        <div class="bar"><span id="igBar" style="width:0%;background:var(--ig)"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-weight:700">Pipeline Control</div>
+          <div class="sub" id="lastUpdated">Syncing status...</div>
+        </div>
+        <button id="togglePauseBtn" class="btn-ok" onclick="togglePause()">Start Daily</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="sub">Pending Queue</div><div class="kpi" id="pendingCnt">0</div></div>
+      <div class="card"><div class="sub">Total Views (Tracked)</div><div class="kpi" id="totalViews">0</div></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px">Top Performing Categories</div>
+      <div id="catStats" class="sub">No analytics yet — updates automatically after first uploads.</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px">Recent Published</div>
+      <div id="recentList" class="sub">No Shorts/Reels published yet.</div>
+    </div>
+  </main>
+
+  <main id="tab-chat">
+    <div class="card">
+      <div class="chip-wrap">
+        <span class="chip" onclick="sendChat('today status')">Today status</span>
+        <span class="chip" onclick="sendChat('top category')">Top category</span>
+        <span class="chip" onclick="sendChat('pause')">Pause</span>
+        <span class="chip" onclick="sendChat('resume')">Resume</span>
+        <span class="chip" onclick="sendChat('set daily 10')">10/day</span>
+        <span class="chip" onclick="sendChat('set daily 5')">5/day</span>
+      </div>
+      <div class="chat-log" id="chatLog">
+        <div class="bubble bot">Vanakkam! Naan unga AI Social Media Manager. Daily status, top reach categories, pause/resume, or daily count change inga command tharalaam!</div>
+      </div>
+      <form class="chat-form" onsubmit="event.preventDefault(); sendChat(document.getElementById('chatInput').value);">
+        <input id="chatInput" placeholder="Ex: today status / pause / set daily 5" />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="tab-queue">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">Top AI-Ranked Upcoming Shorts/Reels</div>
+      <div id="queueList" class="sub">Loading queue...</div>
+    </div>
+  </main>
+
+  <main id="tab-settings">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:4px">Connect GitHub Repo (Saved only on this phone)</div>
+      <div class="sub">Read/write live <code>status.json</code> &amp; <code>manager_config.json</code> securely from your phone Chrome tab.</div>
+      <label>Repo (owner/repo)</label>
+      <input id="cfgRepo" value="nareshkanna205-beep/YT-NP" />
+      <label>Fine-grained GitHub Token (Contents R/W only)</label>
+      <input id="cfgToken" type="password" placeholder="github_pat_..." />
+      <label>Gemini API Key (Optional — for live Gemini AI Manager chat)</label>
+      <input id="cfgGemini" type="password" placeholder="AIza..." />
+      <label>Min AI Reach Score (0-100)</label>
+      <input id="cfgMinScore" type="number" min="0" max="100" value="70" />
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn-primary" onclick="saveSettings()">Save &amp; Sync</button>
+        <button class="btn-ghost" onclick="loadRemote()">Refresh Now</button>
+      </div>
+      <div id="settingsMsg" class="sub" style="margin-top:8px"></div>
+    </div>
+  </main>
+
+  <nav>
+    <button class="active" onclick="openTab('home', this)">📊<br>Dashboard</button>
+    <button onclick="openTab('chat', this)">🤖<br>AI Chat</button>
+    <button onclick="openTab('queue', this)">🎬<br>Queue</button>
+    <button onclick="openTab('settings', this)">⚙️<br>Connect</button>
+  </nav>
+
+  <script>
+    let STATE = { status: null, config: null, configSha: null };
+
+    function openTab(id, btn) {
+      document.querySelectorAll('main').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function getAuth() {
+      return {
+        repo: localStorage.getItem('ai_mgr_repo') || 'nareshkanna205-beep/YT-NP',
+        token: localStorage.getItem('ai_mgr_token') || '',
+        gemini: localStorage.getItem('ai_mgr_gemini') || ''
+      };
+    }
+
+    function saveSettings() {
+      localStorage.setItem('ai_mgr_repo', document.getElementById('cfgRepo').value.trim());
+      localStorage.setItem('ai_mgr_token', document.getElementById('cfgToken').value.trim());
+      localStorage.setItem('ai_mgr_gemini', document.getElementById('cfgGemini').value.trim());
+      document.getElementById('settingsMsg').textContent = 'Saved on this phone. Syncing...';
+      loadRemote();
+    }
+
+    async function ghGet(path) {
+      const { repo, token } = getAuth();
+      const headers = { Accept: 'application/vnd.github+json' };
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/${path}`, { headers });
+      if (!r.ok) throw new Error(path + ' HTTP ' + r.status);
+      const data = await r.json();
+      return { json: JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g,''))))), sha: data.sha };
+    }
+
+    async function ghPutConfig(newCfg, msg) {
+      const { repo, token } = getAuth();
+      if (!token) return { ok: false, note: 'Settings tab-la GitHub Token add pannunga to save live changes.' };
+      const body = {
+        message: msg,
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(newCfg, null, 2)))),
+        sha: STATE.configSha
+      };
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/manager_config.json`, {
+        method: 'PUT',
+        headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) throw new Error('Update failed HTTP ' + r.status);
+      const out = await r.json();
+      STATE.config = newCfg;
+      STATE.configSha = out.content.sha;
+      return { ok: true };
+    }
+
+    async function loadRemote() {
+      try {
+        const s = await ghGet('status.json');
+        STATE.status = s.json;
+        renderStatus();
+      } catch (e) {
+        document.getElementById('lastUpdated').textContent = 'Connect GitHub token (Settings) to sync private repo.';
+      }
+      try {
+        const c = await ghGet('manager_config.json');
+        STATE.config = c.json;
+        STATE.configSha = c.sha;
+        document.getElementById('cfgMinScore').value = c.json.min_reach_score ?? 70;
+        renderStatus();
+      } catch (_) {}
+    }
+
+    function renderStatus() {
+      const s = STATE.status || {};
+      const c = STATE.config || {};
+      const paused = c.paused ?? s.paused ?? true;
+      const pill = document.getElementById('statusPill');
+      pill.textContent = paused ? 'PAUSED' : 'ACTIVE';
+      pill.className = 'pill ' + (paused ? 'paused' : 'live');
+      const btn = document.getElementById('togglePauseBtn');
+      btn.textContent = paused ? 'Start Daily' : 'Pause Daily';
+      btn.className = paused ? 'btn-ok' : 'btn-warn';
+
+      const ytT = s.yt_today || 0, ytL = c.daily_yt_limit || s.yt_daily_limit || 10;
+      const igT = s.ig_today || 0, igL = c.daily_ig_limit || s.ig_daily_limit || 10;
+      document.getElementById('ytToday').textContent = ytT;
+      document.getElementById('ytLimit').textContent = ytL;
+      document.getElementById('ytBar').style.width = Math.min(100, (ytT / ytL) * 100) + '%';
+      document.getElementById('igToday').textContent = igT;
+      document.getElementById('igLimit').textContent = igL;
+      document.getElementById('igBar').style.width = Math.min(100, (igT / igL) * 100) + '%';
+      document.getElementById('pendingCnt').textContent = s.pending_count ?? 0;
+      document.getElementById('totalViews').textContent = s.analytics?.total_views ?? 0;
+      document.getElementById('lastUpdated').textContent = s.updated_at ? 'Updated: ' + new Date(s.updated_at).toLocaleString() : 'Waiting for first run';
+
+      const cats = s.analytics?.category_avg_views || {};
+      const catEntries = Object.entries(cats).sort((a,b) => b[1]-a[1]);
+      document.getElementById('catStats').innerHTML = catEntries.length
+        ? catEntries.map(([k,v]) => `<div class="row" style="padding:4px 0"><span>${k}</span><b>${v} avg views</b></div>`).join('')
+        : 'No analytics yet — updates automatically after uploads.';
+
+      const rec = s.recent_published || [];
+      document.getElementById('recentList').innerHTML = rec.length
+        ? rec.map(r => `<div class="q-item"><div><b>${r.YouTubeTitle || r.OriginalName}</b><div class="sub">${r.Category} • Score ${r.ReachScore ?? '-'}</div></div><span class="score">Live</span></div>`).join('')
+        : 'No Shorts/Reels published yet.';
+
+      const up = s.top_upcoming || [];
+      document.getElementById('queueList').innerHTML = up.length
+        ? up.map(q => `<div class="q-item"><div><b>#${q.Order} ${q.OriginalName}</b><div class="sub">${q.Category}</div></div><span class="score">${q.ReachScore}/100</span></div>`).join('')
+        : 'Run Drive scan to populate AI-ranked queue.';
+    }
+
+    async function togglePause() {
+      if (!STATE.config) { alert('First Settings tab-la GitHub Token connect pannunga!'); return; }
+      const next = { ...STATE.config, paused: !STATE.config.paused };
+      const res = await ghPutConfig(next, `chore(manager): set paused=${next.paused}`);
+      if (!res.ok) alert(res.note);
+      renderStatus();
+    }
+
+    function addBubble(text, who) {
+      const log = document.getElementById('chatLog');
+      const d = document.createElement('div');
+      d.className = 'bubble ' + who;
+      d.textContent = text;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    async function sendChat(raw) {
+      const msg = (raw || '').trim();
+      if (!msg) return;
+      document.getElementById('chatInput').value = '';
+      addBubble(msg, 'user');
+      const q = msg.toLowerCase();
+      const s = STATE.status || {};
+      const c = STATE.config || {};
+
+      if (q.includes('pause') || q.includes('stop')) {
+        if (STATE.config) {
+          const res = await ghPutConfig({ ...c, paused: true }, 'chore(manager): paused from phone');
+          addBubble(res.ok ? 'Done! Daily uploads paused.' : res.note, 'bot');
+        } else addBubble('Settings tab-la GitHub Token add pannina udane pause panna mudiyum.', 'bot');
+        renderStatus();
+      } else if (q.includes('resume') || q.includes('start')) {
+        if (STATE.config) {
+          const res = await ghPutConfig({ ...c, paused: false }, 'chore(manager): resumed from phone');
+          addBubble(res.ok ? 'Started! Daily 10 Shorts + 10 Reels active.' : res.note, 'bot');
+        } else addBubble('Settings tab-la GitHub Token add pannina udane start panna mudiyum.', 'bot');
+        renderStatus();
+      } else if (/daily\s+(\d+)/.test(q)) {
+        const n = Math.min(30, Math.max(1, parseInt(q.match(/daily\s+(\d+)/)[1], 10)));
+        if (STATE.config) {
+          const res = await ghPutConfig({ ...c, daily_yt_limit: n, daily_ig_limit: n }, `chore(manager): daily limit=${n}`);
+          addBubble(res.ok ? `Daily limit updated to ${n} YT Shorts + ${n} IG Reels!` : res.note, 'bot');
+        } else addBubble('First connect GitHub Token in Settings tab.', 'bot');
+        renderStatus();
+      } else if (q.includes('top') || q.includes('reach') || q.includes('category')) {
+        const cats = Object.entries(s.analytics?.category_avg_views || {}).sort((a,b)=>b[1]-a[1]);
+        addBubble(cats.length ? 'Top categories:\n' + cats.map(([k,v])=>`• ${k}: ${v} avg views`).join('\n') : 'Innum analytics data varala — first batch upload aanathum real views track pannuven!', 'bot');
+      } else {
+        const { gemini } = getAuth();
+        if (gemini) {
+          try {
+            const context = JSON.stringify({
+              paused: c.paused ?? s.paused ?? true,
+              yt_today: s.yt_today || 0,
+              yt_daily_limit: c.daily_yt_limit || 10,
+              ig_today: s.ig_today || 0,
+              ig_daily_limit: c.daily_ig_limit || 10,
+              pending_count: s.pending_count || 0,
+              analytics: s.analytics || {},
+              ig_configured: !!s.ig_configured,
+              top_upcoming: (s.top_upcoming || []).slice(0, 5)
+            });
+            const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemini)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: `You are the user's friendly Tanglish AI Social Media Manager for YouTube Shorts & Instagram Reels. Live state: ${context}. User message: ${msg}. Reply concisely in Tanglish.` }] }]
+              })
+            });
+            const data = await resp.json();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (reply) { addBubble(reply.trim(), 'bot'); return; }
+          } catch (_) {}
+        }
+        addBubble(
+          `Status: ${(c.paused ?? s.paused ?? true) ? 'PAUSED' : 'ACTIVE'}\n` +
+          `YT Shorts Today: ${s.yt_today||0}/${c.daily_yt_limit||10}\n` +
+          `IG Reels Today: ${s.ig_today||0}/${c.daily_ig_limit||10}\n` +
+          `Queue Pending: ${s.pending_count||0}\n` +
+          `Total Tracked Views: ${s.analytics?.total_views||0}\n` +
+          `IG Connected: ${s.ig_configured ? 'Yes' : 'Needs Meta + R2 secrets'}`, 'bot'
+        );
+      }
+    }
+
+    document.getElementById('cfgRepo').value = getAuth().repo;
+    document.getElementById('cfgToken').value = getAuth().token;
+    document.getElementById('cfgGemini').value = getAuth().gemini;
+    loadRemote();
+  </script>
+</body>
+</html>
