@@ -383,6 +383,25 @@
   <main id="tab-queue">
     <div class="card">
       <div class="section-title">
+        <span data-ta="➕ Drive Link Add (Auto-Sync)" data-en="➕ Add Drive Link (Auto-Sync)">➕ Drive Link Add (Auto-Sync)</span>
+        <span class="badge-score badge-high" id="driveCntChip">0 links</span>
+      </div>
+      <div class="sub" style="margin-bottom:8px">Pudhu Google Drive folder/file link inga paste pannunga — automatic-aa GitHub <code>manager_config.json</code>-la add aagi scan &amp; upload aagum!</div>
+      <input id="newDriveUrl" placeholder="Paste Google Drive folder or MP4 link..." style="margin-bottom:8px" />
+      <div class="grid2" style="margin-bottom:8px">
+        <input id="newDriveCat" placeholder="Category (e.g. Horror, Facts)" list="catSuggest" />
+        <datalist id="catSuggest">
+          <option value="Horror"></option><option value="Nature"></option><option value="Space"></option>
+          <option value="Stickman"></option><option value="AI Hulk"></option><option value="Mini AI Worker"></option>
+          <option value="Trading Tips"></option><option value="AI Health"></option><option value="Funny Baby"></option>
+        </datalist>
+        <button class="btn-grad" onclick="addDriveLink()">+ Add &amp; Sync</button>
+      </div>
+      <div id="driveAddMsg" class="sub"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
         <span data-ta="📤 Upload Your Video (AI Edit)" data-en="📤 Upload Your Video (AI Edit)">📤 Upload Your Video (AI Edit)</span>
         <span class="sub">≤ 25 MB</span>
       </div>
@@ -836,6 +855,8 @@
           }).join('')
         : 'No Shorts published yet.';
 
+      const dc = document.getElementById('driveCntChip');
+      if (dc) dc.textContent = `${(c.drive_sources || []).length} links`;
       renderQueueChips();
       renderQueue();
     }
@@ -1019,6 +1040,48 @@
         speakText(clean);
       } catch (err) {
         thinking.textContent = 'Connection error: ' + err.message;
+      }
+    }
+
+    async function addDriveLink() {
+      const msgEl = document.getElementById('driveAddMsg');
+      const url = (document.getElementById('newDriveUrl').value || '').trim();
+      const cat = (document.getElementById('newDriveCat').value || '').trim() || 'General';
+      if (!STATE.config) { msgEl.textContent = 'Connect tab-la GitHub token add pannunga first!'; openTab('settings', document.querySelectorAll('nav button')[4]); return; }
+      const folderMatch = url.match(/\/folders\/([A-Za-z0-9_-]{10,})/);
+      const fileMatch = url.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/) || url.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+      const bareId = /^[A-Za-z0-9_-]{18,}$/.test(url) ? url : null;
+      const driveId = (folderMatch && folderMatch[1]) || (fileMatch && fileMatch[1]) || bareId;
+      const type = fileMatch && !folderMatch ? 'file' : 'folder';
+      if (!driveId) { msgEl.textContent = '❌ Valid Google Drive link paste pannunga (folder or file).'; return; }
+
+      const existing = STATE.config.drive_sources || [];
+      if (existing.some(d => d.id === driveId)) { msgEl.textContent = 'ℹ️ Indha Drive link already pipeline-la irukku!'; return; }
+
+      const nextSources = [...existing, { id: driveId, type, category: cat }];
+      const nextCats = Array.from(new Set([...(STATE.config.enabled_categories || ALL_CATS), cat]));
+      msgEl.textContent = `Adding ${type} (${cat}) to GitHub...`;
+      try {
+        const res = await ghPutConfig({ ...STATE.config, drive_sources: nextSources, enabled_categories: nextCats }, `feat(drive): add ${cat} ${type} (${driveId.slice(0, 8)})`);
+        if (!res.ok) { msgEl.textContent = res.note; return; }
+        document.getElementById('newDriveUrl').value = '';
+        document.getElementById('newDriveCat').value = '';
+        msgEl.textContent = `✅ Added ${cat} (${type})! Triggering Drive rescan on GitHub...`;
+        toast('Drive link added! 🚀');
+        // Optional auto-rescan dispatch (requires Actions: Write token perm)
+        const { repo, token } = getAuth();
+        try {
+          const dr = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily_shorts_reels.yml/dispatches`, {
+            method: 'POST',
+            headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ref: 'main', inputs: { scan_drive: 'true', batch_count: '1' } })
+          });
+          if (dr.status === 204) msgEl.textContent = `✅ Added ${cat} & auto-scan started on GitHub!`;
+          else msgEl.textContent = `✅ Added ${cat}! Auto-picks up on next scheduled run (HTTP ${dr.status}).`;
+        } catch (_) {}
+        renderAll();
+      } catch (err) {
+        msgEl.textContent = 'Failed: ' + err.message;
       }
     }
 
