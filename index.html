@@ -179,8 +179,8 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(6,10,19,0.94); backdrop-filter: blur(18px);
       border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom)); gap: 4px;
     }
     nav button { background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; flex-direction: column; gap: 3px; padding: 8px 4px; border-radius: 13px; }
     nav button .ico { font-size: 19px; line-height: 1; }
@@ -208,7 +208,7 @@
     </div>
     <div class="hdr-right">
       <button class="lang-btn" id="langBtn" onclick="toggleLang()">TA/EN</button>
-      <span id="statusPill" class="status-chip setup" onclick="openTab('settings', document.querySelectorAll('nav button')[3])"><span class="dot"></span><span id="statusText">CONNECT</span></span>
+      <span id="statusPill" class="status-chip setup" onclick="openTab('settings', document.querySelectorAll('nav button')[4])"><span class="dot"></span><span id="statusText">CONNECT</span></span>
     </div>
   </header>
 
@@ -230,7 +230,7 @@
         <div style="display:flex;align-items:center;gap:9px"><span class="step-num">2</span><span class="sub" style="color:#e2e8f0" data-ta="Gemini API Key eduthuko (Voice chat-ku)" data-en="Get Gemini API Key (for voice chat)"></span></div>
         <a class="btn-link btn-ghost btn-sm" href="https://aistudio.google.com/apikey" target="_blank">Open →</a>
       </div>
-      <button class="btn-grad" style="width:100%;margin-top:10px" onclick="openTab('settings', document.querySelectorAll('nav button')[3])" data-ta="⚙️ Connect Tab Open Pannu →" data-en="⚙️ Open Connect Tab →"></button>
+      <button class="btn-grad" style="width:100%;margin-top:10px" onclick="openTab('settings', document.querySelectorAll('nav button')[4])" data-ta="⚙️ Connect Tab Open Pannu →" data-en="⚙️ Open Connect Tab →"></button>
     </div>
 
     <!-- Daily Auto-Pilot Control -->
@@ -288,25 +288,42 @@
       </div>
     </div>
 
-    <!-- Monetization Goal Tracker -->
+    <!-- Monetization Goal Tracker (Crystal Clear Cards!) -->
     <div class="card">
       <div class="section-title">
-        <span data-ta="💰 Monetization Goal (YT & IG)" data-en="💰 Monetization Goals (YT & IG)">💰 Monetization Goal (YT &amp; IG)</span>
-        <span class="sub" id="totalViewsChip">0 views</span>
+        <span data-ta="💰 Monetization Goal Tracker" data-en="💰 Monetization Goal Tracker">💰 Monetization Goal Tracker</span>
+        <span class="badge-score badge-high" id="totalViewsChip">0 views</span>
       </div>
-      <div class="sub" style="margin-bottom:10px;color:#e2e8f0">
-        <b>YouTube Subs:</b> <span id="subNow">0</span> / 1,000 <span class="sub">(500 = Fan Funding)</span>
-        <div class="bar-bg"><div id="subBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#10b981)"></div></div>
+
+      <!-- YouTube Tier 1 & Tier 2 clean boxes -->
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="stat-box" style="text-align:left;padding:11px">
+          <div class="row" style="margin-bottom:3px"><span style="font-size:10.5px;font-weight:800;color:#fbbf24">SUBS GOAL</span><span id="subPctChip" style="font-size:10.5px;font-weight:800;color:#34d399">0%</span></div>
+          <b id="subNow" style="font-size:19px">0</b>
+          <span id="subLeftLbl">1,000 left (500 = Fan)</span>
+          <div class="bar-bg"><div id="subBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#f59e0b,#10b981)"></div></div>
+        </div>
+        <div class="stat-box" style="text-align:left;padding:11px">
+          <div class="row" style="margin-bottom:3px"><span style="font-size:10.5px;font-weight:800;color:#ff8aa0">90D VIEWS</span><span id="viewPctChip" style="font-size:10.5px;font-weight:800;color:#fbbf24">0%</span></div>
+          <b id="view90Now" style="font-size:19px">0</b>
+          <span id="viewLeftLbl">10M left (3M = Tier 1)</span>
+          <div class="bar-bg"><div id="viewBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#ff3b5c,#f59e0b)"></div></div>
+        </div>
       </div>
-      <div class="sub" style="margin-bottom:10px;color:#e2e8f0">
-        <b>YT Shorts Views (90d):</b> <span id="view90Now">0</span> / 10M <span class="sub">(3M = Tier 1 · Feb 2027 new = 20M)</span>
-        <div class="bar-bg"><div id="viewBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#ff3b5c,#f59e0b)"></div></div>
+
+      <!-- Friendly Estimate Strip -->
+      <div class="sub" id="goalEstimate" style="padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.62);border:1px solid var(--line);margin-bottom:8px;color:#e2e8f0">
+        Tap <b>Connect</b> tab to pull live YouTube Studio subs, views &amp; exact videos remaining!
       </div>
-      <div class="sub" id="goalEstimate" style="padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.6);border:1px solid var(--line);margin-bottom:8px">
-        Connect to view live subs, views &amp; videos remaining.
+
+      <!-- Feb 2027 Rule Heads-Up -->
+      <div class="sub" style="padding:8px 11px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.28);color:#fde68a;margin-bottom:8px">
+        ⏰ <b>Feb 1, 2027 Alert:</b> Apply for YouTube Ad Revenue before Feb 2027 (<b>10M</b> views); new applicants after need <b>20M</b>!
       </div>
-      <div class="sub" id="igGoalLine" style="padding:9px 11px;border-radius:11px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);color:#fbcfe8">
-        <b>Instagram India:</b> 500 followers (Gifts) · 1,000+ (Brand Deals) · 10,000 (Subscriptions).
+
+      <!-- Instagram India Milestones -->
+      <div class="sub" id="igGoalLine" style="padding:10px 12px;border-radius:12px;background:rgba(236,72,153,0.1);border:1px solid rgba(236,72,153,0.3);color:#fbcfe8">
+        <b>📸 Instagram India:</b> <b>500</b> (Gifts) · <b>1,000+</b> (Brand Deals) · <b>10,000</b> (Subscriptions) — add Meta+R2 keys for live count.
       </div>
     </div>
 
@@ -393,7 +410,49 @@
     </div>
   </main>
 
-  <!-- TAB 4: CONNECT & SETTINGS -->
+  <!-- TAB 4: DEDICATED INSTAGRAM SETUP & STUDIO -->
+  <main id="tab-ig">
+    <div class="card" style="background:linear-gradient(140deg,rgba(236,72,153,0.22),rgba(124,58,237,0.16));border:1px solid rgba(236,72,153,0.4)">
+      <div class="section-title">
+        <span>📸 Instagram Reels Studio</span>
+        <span class="badge-score badge-mid" id="igTabBadge">Setup Needed</span>
+      </div>
+      <div class="grid2" style="margin-bottom:8px">
+        <div class="stat-box" style="text-align:left;padding:11px">
+          <span style="color:#fbcfe8;font-weight:700;font-size:10.5px">FOLLOWERS</span>
+          <b id="igTabFollowers" style="font-size:20px">—</b>
+          <span id="igTabGiftsLeft">500 = Gifts</span>
+        </div>
+        <div class="stat-box" style="text-align:left;padding:11px">
+          <span style="color:#fbcfe8;font-weight:700;font-size:10.5px">REELS / TODAY</span>
+          <b id="igTabMedia" style="font-size:20px">—</b>
+          <span id="igTabToday">0 / 10 today</span>
+        </div>
+      </div>
+      <div class="sub" style="color:#f1f5f9">India Monetization: <b>500</b> (Gifts) · <b>1,000+</b> (Brand Deals) · <b>10,000</b> (Subscriptions)</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>🔐 1-Time Instagram Connect</span><span class="sub">Once only!</span></div>
+      <div class="sub" style="margin-bottom:8px">Indha secrets-ai <b>ore oru thadavai</b> GitHub Secrets-la paste panna podhum — public website-la secret store panna vendam (100% safe). Token ovvoru <b>25 days</b>-um auto-refresh aagum!</div>
+      <div class="step-row">
+        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">1</span><span class="sub" style="color:#e2e8f0">IG Business/Creator + FB Page link check</span></div>
+        <a class="btn-link btn-ghost btn-sm" href="https://developers.facebook.com/apps/" target="_blank">Meta →</a>
+      </div>
+      <div class="step-row">
+        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">2</span><span class="sub" style="color:#e2e8f0">Free Cloudflare R2 bucket (10 GB free)</span></div>
+        <a class="btn-link btn-ghost btn-sm" href="https://dash.cloudflare.com/" target="_blank">R2 →</a>
+      </div>
+      <div class="step-row" style="margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">3</span><span class="sub" style="color:#e2e8f0">Paste 9 keys ONCE in GitHub Secrets</span></div>
+        <a class="btn-link btn-grad btn-sm" href="https://github.com/nareshkanna205-beep/YT-NP/settings/secrets/actions/new" target="_blank">Add →</a>
+      </div>
+      <div class="sub" style="margin-bottom:6px;font-weight:700;color:#cbd5e1">Tap any secret name to copy:</div>
+      <div class="cat-grid" id="igSecretChips"></div>
+    </div>
+  </main>
+
+  <!-- TAB 5: CONNECT & SETTINGS -->
   <main id="tab-settings">
     <div class="card">
       <div class="section-title">
@@ -447,8 +506,8 @@
     </div>
 
     <div class="card">
-      <div class="section-title"><span>📸 Instagram Reels Auto-Upload</span></div>
-      <div class="sub">GitHub Secrets-la <code>IG_USER_ID</code>, <code>META_ACCESS_TOKEN</code>, <code>META_APP_ID</code>, <code>META_APP_SECRET</code> + Cloudflare R2 keys add pannina udane 10 Reels/day start aagum!</div>
+      <div class="section-title"><span>📸 Need Instagram Reels?</span></div>
+      <div class="sub">Bottom nav-la irukkara <b>IG</b> tab open pannunga — 1-time safe setup steps &amp; copyable secret names anga ready-aa irukku!</div>
     </div>
   </main>
 
@@ -456,6 +515,7 @@
     <button class="active" onclick="openTab('home', this)"><span class="ico">🏠</span><span data-ta="Home" data-en="Home">Home</span></button>
     <button onclick="openTab('chat', this)"><span class="ico">🎙</span><span>Gemini</span></button>
     <button onclick="openTab('queue', this)"><span class="ico">🎬</span><span data-ta="Studio" data-en="Studio">Studio</span></button>
+    <button onclick="openTab('ig', this)"><span class="ico">📸</span><span>IG</span></button>
     <button onclick="openTab('settings', this)"><span class="ico">⚙️</span><span>Connect</span></button>
   </nav>
 
@@ -616,7 +676,7 @@
 
     async function runBatchNow() {
       const { repo, token } = getAuth();
-      if (!token) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Add GitHub token first!'); return; }
+      if (!token) { openTab('settings', document.querySelectorAll('nav button')[4]); toast('Add GitHub token first!'); return; }
       try {
         const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/daily_shorts_reels.yml/dispatches`, {
           method: 'POST',
@@ -718,21 +778,36 @@
       const avgViews = Math.max(500, Math.round(totViews / Math.max(1, s.published_count || 1)));
       const remSubs = Math.max(0, 1000 - subs);
       const remViews = Math.max(0, 10000000 - totViews);
-      document.getElementById('subNow').textContent = `${subs.toLocaleString()} (${remSubs.toLocaleString()} left)`;
-      document.getElementById('subBar').style.width = Math.min(100, (subs / 1000) * 100).toFixed(1) + '%';
-      document.getElementById('view90Now').textContent = `${totViews.toLocaleString()} (${remViews.toLocaleString()} left)`;
-      document.getElementById('viewBar').style.width = Math.min(100, (totViews / 10000000) * 100).toFixed(2) + '%';
+      const subPct = Math.min(100, (subs / 1000) * 100);
+      const viewPct = Math.min(100, (totViews / 10000000) * 100);
+      document.getElementById('subNow').textContent = subs.toLocaleString();
+      document.getElementById('subPctChip').textContent = subPct.toFixed(1) + '%';
+      document.getElementById('subLeftLbl').textContent = remSubs === 0 ? '🎉 Goal reached!' : `${remSubs.toLocaleString()} left (500 = Fan)`;
+      document.getElementById('subBar').style.width = subPct.toFixed(1) + '%';
+      document.getElementById('view90Now').textContent = totViews.toLocaleString();
+      document.getElementById('viewPctChip').textContent = viewPct < 0.1 && totViews > 0 ? '<0.1%' : viewPct.toFixed(1) + '%';
+      document.getElementById('viewLeftLbl').textContent = remViews === 0 ? '🎉 Goal reached!' : `${remViews.toLocaleString()} left (3M = Tier 1)`;
+      document.getElementById('viewBar').style.width = viewPct.toFixed(2) + '%';
       const vidsNeeded = Math.ceil(remViews / avgViews);
       const estDays = Math.ceil(vidsNeeded / Math.max(1, ytL));
       document.getElementById('goalEstimate').innerHTML =
-        `<b>YouTube Studio Videos:</b> ${ytVideosTot.toLocaleString()} · <b>${remSubs.toLocaleString()} subs</b> &amp; <b>${remViews.toLocaleString()} views</b> left for 10M!<br>` +
-        `<span class="sub">At ~${avgViews.toLocaleString()} avg/Short: ~${vidsNeeded.toLocaleString()} Shorts (~${estDays}d at ${ytL}/day).</span>`;
+        `<b>YouTube Studio:</b> ${ytVideosTot.toLocaleString()} total videos · Need <b>${remSubs.toLocaleString()} subs</b> &amp; <b>${remViews.toLocaleString()} views</b>.<br>` +
+        `<span class="sub">Est. at ~${avgViews.toLocaleString()} avg/Short: ~${vidsNeeded.toLocaleString()} Shorts (~${estDays} days at ${ytL}/day).</span>`;
 
       const igF = igs.followers ?? null;
       const igM = igs.media_count ?? null;
       document.getElementById('igGoalLine').innerHTML = igF !== null
         ? `<b>IG Studio (@${igs.username || 'account'}):</b> ${igF.toLocaleString()} followers · ${igM} Reels · <b>${Math.max(0, 500 - igF)} left</b> (Gifts), <b>${Math.max(0, 1000 - igF)} left</b> (Brand Deals).`
-        : `<b>Instagram Studio:</b> Add Meta+R2 keys in GitHub Secrets for live follower &amp; Reel counts.`;
+        : `<b>Instagram Studio:</b> Open <b>IG</b> tab for 1-time safe setup (live followers &amp; 10 Reels/day).`;
+      document.getElementById('igTabFollowers').textContent = igF !== null ? igF.toLocaleString() : '—';
+      document.getElementById('igTabMedia').textContent = igM !== null ? igM.toLocaleString() : '—';
+      document.getElementById('igTabToday').textContent = `${igT} / ${igL} today`;
+      document.getElementById('igTabGiftsLeft').textContent = igF !== null ? `${Math.max(0, 500 - igF)} left for Gifts` : '500 = Gifts';
+      const igBadge = document.getElementById('igTabBadge');
+      if (igBadge) {
+        igBadge.textContent = s.ig_configured ? 'Connected ✅' : 'Setup Needed';
+        igBadge.className = 'badge-score ' + (s.ig_configured ? 'badge-high' : 'badge-mid');
+      }
 
       document.getElementById('totalViewsChip').textContent = `${totViews.toLocaleString()} views`;
       const strat = s.daily_strategy;
@@ -796,7 +871,7 @@
     }
 
     async function togglePause() {
-      if (!STATE.config) { openTab('settings', document.querySelectorAll('nav button')[3]); toast('Link GitHub token first!'); return; }
+      if (!STATE.config) { openTab('settings', document.querySelectorAll('nav button')[4]); toast('Link GitHub token first!'); return; }
       const next = { ...STATE.config, paused: !STATE.config.paused };
       const res = await ghPutConfig(next, `chore(manager): set paused=${next.paused}`);
       toast(res.ok ? (next.paused ? 'Daily uploads PAUSED' : 'Daily uploads LIVE!') : res.note);
@@ -925,7 +1000,7 @@
 
       try {
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gemini)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(gemini)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -951,7 +1026,7 @@
       if (!file) return;
       const msgEl = document.getElementById('uploadMsg');
       const { repo, token } = getAuth();
-      if (!token) { msgEl.textContent = 'First add your GitHub token in Connect tab!'; openTab('settings', document.querySelectorAll('nav button')[3]); return; }
+      if (!token) { msgEl.textContent = 'First add your GitHub token in Connect tab!'; openTab('settings', document.querySelectorAll('nav button')[4]); return; }
       if (file.size > 25 * 1024 * 1024) {
         msgEl.textContent = `File is ${(file.size/1048576).toFixed(1)} MB (>25 MB limit). Put it in your Drive folder instead — scanner picks it up!`;
         return;
@@ -981,6 +1056,18 @@
     document.getElementById('cfgRepo').value = getAuth().repo;
     document.getElementById('cfgToken').value = getAuth().token;
     document.getElementById('cfgGemini').value = getAuth().gemini;
+
+    const IG_SECRETS = [
+      'IG_USER_ID', 'META_ACCESS_TOKEN', 'META_APP_ID', 'META_APP_SECRET',
+      'R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_PUBLIC_BASE_URL'
+    ];
+    const igBox = document.getElementById('igSecretChips');
+    if (igBox) {
+      igBox.innerHTML = IG_SECRETS.map(k =>
+        `<span class="cat-pill" onclick="navigator.clipboard?.writeText('${k}'); toast('Copied: ${k}')">📋 ${k}</span>`
+      ).join('');
+    }
+
     applyLang();
     updateGeminiNote();
     updateSpeakBtn();
