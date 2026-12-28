@@ -495,7 +495,7 @@
       <div class="section-title"><span>⚡ Instagram Reels Controls</span><span class="sub">Platform-separate trends!</span></div>
       <div class="sub" style="margin-bottom:10px">YouTube Shorts-um Instagram Reels-um <b>vera vera trending videos</b> auto-publish aagum (duplicate illa).</div>
       <div class="actions-row">
-        <button class="btn-grad" onclick="triggerWorkflowNow()">⚡ Run Reels Now</button>
+        <button class="btn-grad" onclick="runBatchNow()">⚡ Run Reels Now</button>
         <a class="btn-link btn-ghost" href="https://www.instagram.com/believemee205/" target="_blank">📸 Open Instagram</a>
       </div>
     </div>
@@ -696,6 +696,8 @@
       const c = STATE.config || {};
       const manual = getManualChecks();
       const { token } = getAuth();
+      const sw = document.getElementById('studioAuthWarn');
+      if (sw) sw.style.display = token ? 'none' : 'block';
       const paused = c.paused ?? s.paused ?? true;
       const ytT = s.yt_today || 0, ytL = c.daily_yt_limit || 10;
       const igT = s.ig_today || 0, igL = c.daily_ig_limit || 10;
@@ -886,6 +888,8 @@
 
     async function loadRemote(showToastMsg = false) {
       const { token } = getAuth();
+      const sw = document.getElementById('studioAuthWarn');
+      if (sw) sw.style.display = token ? 'none' : 'block';
       document.getElementById('connectBanner').style.display = token ? 'none' : 'block';
       try {
         const s = await ghGet('status.json');
@@ -913,6 +917,8 @@
       const c = STATE.config || {};
       const paused = c.paused ?? s.paused ?? true;
       const { token } = getAuth();
+      const sw = document.getElementById('studioAuthWarn');
+      if (sw) sw.style.display = token ? 'none' : 'block';
       const pill = document.getElementById('statusPill');
       if (!token && !STATE.status) {
         pill.className = 'status-chip setup';
