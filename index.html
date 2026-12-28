@@ -414,6 +414,13 @@
 
   <!-- TAB 3: QUEUE & STUDIO UPLOAD -->
   <main id="tab-queue">
+    <div id="studioAuthWarn" class="card setup-card" style="display:none">
+      <div class="section-title" style="margin-bottom:4px">
+        <span data-ta="⚠️ Phone Connect Panla (Upload Disabled)" data-en="⚠️ Connect Phone First to Upload">⚠️ Phone Connect Panla (Upload Disabled)</span>
+      </div>
+      <div class="sub" style="margin-bottom:10px" data-ta="GitHub Token connect pannaama Drive link add &amp; Studio video upload work aagadhu. Connect tab-la token save pannunga!" data-en="Studio video uploads and Drive link sync require your GitHub Token in the Connect tab."></div>
+      <button class="btn-grad" style="width:100%" onclick="openTab('settings', document.querySelectorAll('nav button')[4])">⚙️ Connect Token Now →</button>
+    </div>
     <div class="card">
       <div class="section-title">
         <span data-ta="➕ Drive Link Add (Auto-Sync)" data-en="➕ Add Drive Link (Auto-Sync)">➕ Drive Link Add (Auto-Sync)</span>
@@ -485,22 +492,12 @@
     </div>
 
     <div class="card">
-      <div class="section-title"><span>🔐 1-Time Instagram Connect</span><span class="sub">Once only!</span></div>
-      <div class="sub" style="margin-bottom:8px">Indha secrets-ai <b>ore oru thadavai</b> GitHub Secrets-la paste panna podhum — public website-la secret store panna vendam (100% safe). Token ovvoru <b>25 days</b>-um auto-refresh aagum!</div>
-      <div class="step-row">
-        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">1</span><span class="sub" style="color:#e2e8f0">IG Business/Creator + FB Page link check</span></div>
-        <a class="btn-link btn-ghost btn-sm" href="https://developers.facebook.com/apps/" target="_blank">Meta →</a>
+      <div class="section-title"><span>⚡ Instagram Reels Controls</span><span class="sub">Platform-separate trends!</span></div>
+      <div class="sub" style="margin-bottom:10px">YouTube Shorts-um Instagram Reels-um <b>vera vera trending videos</b> auto-publish aagum (duplicate illa).</div>
+      <div class="actions-row">
+        <button class="btn-grad" onclick="triggerWorkflowNow()">⚡ Run Reels Now</button>
+        <a class="btn-link btn-ghost" href="https://www.instagram.com/believemee205/" target="_blank">📸 Open Instagram</a>
       </div>
-      <div class="step-row">
-        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">2</span><span class="sub" style="color:#e2e8f0">Free Cloudflare R2 bucket (10 GB free)</span></div>
-        <a class="btn-link btn-ghost btn-sm" href="https://dash.cloudflare.com/" target="_blank">R2 →</a>
-      </div>
-      <div class="step-row" style="margin-bottom:10px">
-        <div style="display:flex;align-items:center;gap:9px"><span class="step-num">3</span><span class="sub" style="color:#e2e8f0">Paste 9 keys ONCE in GitHub Secrets</span></div>
-        <a class="btn-link btn-grad btn-sm" href="https://github.com/nareshkanna205-beep/YT-NP/settings/secrets/actions/new" target="_blank">Add →</a>
-      </div>
-      <div class="sub" style="margin-bottom:6px;font-weight:700;color:#cbd5e1">Tap any secret name to copy:</div>
-      <div class="cat-grid" id="igSecretChips"></div>
     </div>
   </main>
 
@@ -555,11 +552,6 @@
     <div class="card">
       <div class="section-title"><span>📱 Add To Phone Home Screen</span></div>
       <div class="sub" data-ta="Chrome-la mela ⋮ tap panni → Add to Home screen press pannunga. Full app maari open aagum!" data-en="In Chrome: tap ⋮ → Add to Home screen for instant full-screen app access!"></div>
-    </div>
-
-    <div class="card">
-      <div class="section-title"><span>📸 Need Instagram Reels?</span></div>
-      <div class="sub">Bottom nav-la irukkara <b>IG</b> tab open pannunga — 1-time safe setup steps &amp; copyable secret names anga ready-aa irukku!</div>
     </div>
   </main>
 
@@ -1295,16 +1287,8 @@
     document.getElementById('cfgToken').value = getAuth().token;
     document.getElementById('cfgGemini').value = getAuth().gemini;
 
-    const IG_SECRETS = [
-      'IG_USER_ID', 'META_ACCESS_TOKEN', 'META_APP_ID', 'META_APP_SECRET',
-      'R2_ACCOUNT_ID', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_PUBLIC_BASE_URL'
-    ];
-    const igBox = document.getElementById('igSecretChips');
-    if (igBox) {
-      igBox.innerHTML = IG_SECRETS.map(k =>
-        `<span class="cat-pill" onclick="navigator.clipboard?.writeText('${k}'); toast('Copied: ${k}')">📋 ${k}</span>`
-      ).join('');
-    }
+    const studioWarn = document.getElementById('studioAuthWarn');
+    if (studioWarn) studioWarn.style.display = getAuth().token ? 'none' : 'block';
 
     applyLang();
     updateGeminiNote();
