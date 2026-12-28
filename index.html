@@ -219,7 +219,7 @@
       <button type="button" class="menu-btn" onclick="toggleDrawer(true)" aria-label="Open menu">☰</button>
       <div class="logo">✦</div>
       <div style="min-width:0">
-        <h1>AI Studio Manager</h1>
+        <h1>AI Studio Manager <span class="tag" style="margin-left:4px;vertical-align:middle">v2.0</span></h1>
         <div class="mini" id="syncTime">Ready to connect</div>
       </div>
     </div>
@@ -494,10 +494,12 @@
     <div class="card">
       <div class="section-title"><span>⚡ Instagram Reels Controls</span><span class="sub">Platform-separate trends!</span></div>
       <div class="sub" style="margin-bottom:10px">YouTube Shorts-um Instagram Reels-um <b>vera vera trending videos</b> auto-publish aagum (duplicate illa).</div>
-      <div class="actions-row">
+      <div class="actions-row" style="margin-bottom:10px">
         <button class="btn-grad" onclick="runBatchNow()">⚡ Run Reels Now</button>
-        <a class="btn-link btn-ghost" href="https://www.instagram.com/believemee205/" target="_blank">📸 Open Instagram</a>
+        <a class="btn-link btn-ghost" href="https://www.instagram.com/believemee205/" target="_blank" rel="noopener noreferrer">📸 Open Instagram</a>
       </div>
+      <div class="sub" style="font-weight:700;color:#cbd5e1;margin-bottom:4px">Recent Reels:</div>
+      <div id="igRecentList" class="sub">Connect GitHub token to view live Reels.</div>
     </div>
   </main>
 
@@ -775,11 +777,45 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    function escHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function safeUrl(u) {
+      try {
+        const p = new URL(String(u || ''));
+        return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : null;
+      } catch (_) { return null; }
+    }
+
+    function normalizeRepo(raw) {
+      const s = String(raw || '').trim()
+        .replace(/^https?:\/\/github\.com\//i, '')
+        .replace(/\.git$/i, '')
+        .replace(/^\/+|\/+$/g, '');
+      return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s) ? s : 'nareshkanna205-beep/YT-NP';
+    }
+
+    function b64ToUtf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+      const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      }
+      return btoa(bin);
+    }
+
     function getAuth() {
       return {
-        repo: localStorage.getItem('ai_mgr_repo') || 'nareshkanna205-beep/YT-NP',
-        token: localStorage.getItem('ai_mgr_token') || '',
-        gemini: localStorage.getItem('ai_mgr_gemini') || ''
+        repo: normalizeRepo(localStorage.getItem('ai_mgr_repo') || 'nareshkanna205-beep/YT-NP'),
+        token: (localStorage.getItem('ai_mgr_token') || '').trim(),
+        gemini: (localStorage.getItem('ai_mgr_gemini') || '').trim()
       };
     }
 
@@ -821,7 +857,9 @@
     }
 
     function saveSettings() {
-      localStorage.setItem('ai_mgr_repo', document.getElementById('cfgRepo').value.trim());
+      const cleanRepo = normalizeRepo(document.getElementById('cfgRepo').value);
+      document.getElementById('cfgRepo').value = cleanRepo;
+      localStorage.setItem('ai_mgr_repo', cleanRepo);
       localStorage.setItem('ai_mgr_token', document.getElementById('cfgToken').value.trim());
       localStorage.setItem('ai_mgr_gemini', document.getElementById('cfgGemini').value.trim());
       document.getElementById('settingsMsg').textContent = 'Saved safely! Syncing live status...';
@@ -837,16 +875,18 @@
       const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/${path}?t=${Date.now()}`, { headers });
       if (!r.ok) throw new Error(path + ' HTTP ' + r.status);
       const data = await r.json();
-      const decoded = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
-      return { json: JSON.parse(decoded), sha: data.sha };
+      return { json: JSON.parse(b64ToUtf8(data.content)), sha: data.sha };
     }
 
-    async function ghPutConfig(newCfg, msg) {
+    async function ghPutConfig(newCfg, msg, retried = false) {
       const { repo, token } = getAuth();
       if (!token) return { ok: false, note: 'Add your GitHub Token in Connect tab first!' };
+      if (!STATE.configSha) {
+        try { STATE.configSha = (await ghGet('manager_config.json')).sha; } catch (_) {}
+      }
       const body = {
         message: msg,
-        content: btoa(unescape(encodeURIComponent(JSON.stringify(newCfg, null, 2)))),
+        content: utf8ToB64(JSON.stringify(newCfg, null, 2)),
         sha: STATE.configSha
       };
       const r = await fetch(`https://api.github.com/repos/${repo}/contents/yt-auto-uploader/manager_config.json`, {
@@ -854,6 +894,10 @@
         headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
+      if (r.status === 409 && !retried) {
+        STATE.configSha = (await ghGet('manager_config.json')).sha;
+        return ghPutConfig(newCfg, msg, true);
+      }
       if (!r.ok) throw new Error('Update failed HTTP ' + r.status);
       const out = await r.json();
       STATE.config = newCfg;
@@ -1009,28 +1053,45 @@
       const strat = s.daily_strategy;
       document.getElementById('coachSummary').textContent = strat?.summary || 'Connect GitHub token to view daily AI strategy.';
       document.getElementById('coachTips').innerHTML = (strat?.next_actions || [])
-        .map(t => `<div class="sub" style="padding:4px 0;color:#cbd5e1">• ${t}</div>`).join('');
+        .map(t => `<div class="sub" style="padding:4px 0;color:#cbd5e1">• ${escHtml(t)}</div>`).join('');
 
       // Categories
       const enabled = new Set(c.enabled_categories || ALL_CATS);
       document.getElementById('catToggles').innerHTML = ALL_CATS.map(cat =>
-        `<span class="cat-pill ${enabled.has(cat) ? 'on' : ''}" onclick="toggleCategory('${cat}')">${enabled.has(cat) ? '✓ ' : '+ '}${cat}</span>`
+        `<span class="cat-pill ${enabled.has(cat) ? 'on' : ''}" onclick="toggleCategory('${escHtml(cat)}')">${enabled.has(cat) ? '✓ ' : '+ '}${escHtml(cat)}</span>`
       ).join('');
 
       // Recent Uploads
       const rec = s.recent_published || [];
       document.getElementById('recentList').innerHTML = rec.length
         ? rec.map(r => {
-            const url = r.YouTubeVideoId ? `https://youtube.com/shorts/${r.YouTubeVideoId}` : null;
+            const url = r.YouTubeVideoId ? safeUrl(`https://youtube.com/shorts/${r.YouTubeVideoId}`) : null;
             return `<div class="list-item">
               <div style="min-width:0">
-                <div class="item-title">${r.YouTubeTitle || r.OriginalName || 'Short'}</div>
-                <div class="sub"><span class="tag">${r.Category || 'General'}</span>Score ${r.ReachScore ?? '-'}</div>
+                <div class="item-title">${escHtml(r.YouTubeTitle || r.OriginalName || 'Short')}</div>
+                <div class="sub"><span class="tag">${escHtml(r.Category || 'General')}</span>Score ${escHtml(r.ReachScore ?? '-')}</div>
               </div>
-              ${url ? `<a class="yt-btn" href="${url}" target="_blank">▶ Watch</a>` : `<span class="badge-score badge-high">Live</span>`}
+              ${url ? `<a class="yt-btn" href="${url}" target="_blank" rel="noopener noreferrer">▶ Watch</a>` : `<span class="badge-score badge-high">Live</span>`}
             </div>`;
           }).join('')
         : 'No Shorts published yet.';
+
+      const igRecBox = document.getElementById('igRecentList');
+      if (igRecBox) {
+        const igRec = rec.filter(r => r.IGMediaId || r.IGPermalink);
+        igRecBox.innerHTML = igRec.length
+          ? igRec.map(r => {
+              const pUrl = safeUrl(r.IGPermalink);
+              return `<div class="list-item">
+                <div style="min-width:0">
+                  <div class="item-title">${escHtml(r.YouTubeTitle || r.OriginalName || 'Reel')}</div>
+                  <div class="sub"><span class="tag">${escHtml(r.Category || 'General')}</span>IG Live</div>
+                </div>
+                ${pUrl ? `<a class="yt-btn" href="${pUrl}" target="_blank" rel="noopener noreferrer">📸 View</a>` : `<span class="badge-score badge-high">Live</span>`}
+              </div>`;
+            }).join('')
+          : (s.ig_configured ? 'No Reels in recent batch yet — tap Run Reels Now!' : 'Connect GitHub token to view live Reels.');
+      }
 
       const dc = document.getElementById('driveCntChip');
       if (dc) dc.textContent = `${(c.drive_sources || []).length} links`;
@@ -1060,8 +1121,8 @@
             const sc = it.ReachScore ?? 0;
             return `<div class="list-item">
               <div style="min-width:0">
-                <div class="item-title">#${it.Order} ${it.OriginalName}</div>
-                <div class="sub"><span class="tag">${it.Category}</span></div>
+                <div class="item-title">#${escHtml(it.Order)} ${escHtml(it.OriginalName)}</div>
+                <div class="sub"><span class="tag">${escHtml(it.Category)}</span></div>
               </div>
               <span class="badge-score ${sc >= 80 ? 'badge-high' : 'badge-mid'}">${sc}/100</span>
             </div>`;
@@ -1199,10 +1260,10 @@
 
       try {
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(gemini)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`,
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysPrompt }] },
               contents: STATE.chatHistory.slice(-10)
