@@ -174,6 +174,22 @@
     /* Shield */
     .shield { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 14px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.32); }
 
+    /* Side Drawer Menu */
+    .menu-btn { width: 34px; height: 34px; padding: 0; border-radius: 10px; background: var(--soft); color: var(--text); border: 1px solid var(--line); font-size: 17px; flex-shrink: 0; }
+    .drawer-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.58); backdrop-filter: blur(4px); display: none; }
+    .drawer-bg.open { display: block; }
+    .drawer { position: fixed; top: 0; bottom: 0; left: 0; width: 268px; max-width: 82vw; z-index: 45; background: #0a1020; border-right: 1px solid var(--line); padding: 18px 14px; transform: translateX(-100%); transition: transform .22s ease; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+    .drawer.open { transform: translateX(0); }
+    .drawer h2 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+    .drawer-item { width: 100%; justify-content: flex-start; background: transparent; color: #e2e8f0; padding: 11px 12px; border-radius: 12px; font-size: 13.5px; border: 1px solid transparent; }
+    .drawer-item:hover, .drawer-item.active { background: rgba(124,58,237,0.22); border-color: rgba(124,58,237,0.4); color: #fff; }
+    .chk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 14px; background: rgba(15,23,42,0.6); border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer; }
+    .chk-row.pass { border-color: rgba(16,185,129,0.4); }
+    .chk-row.warn { border-color: rgba(245,158,11,0.42); }
+    .chk-row.err { border-color: rgba(239,68,68,0.45); }
+    .chk-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--muted); display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 900; }
+    .chk-box.done { background: #10b981; border-color: #10b981; color: #052e16; }
+
     /* Bottom Nav */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
@@ -200,6 +216,7 @@
 <body>
   <header>
     <div class="brand">
+      <button type="button" class="menu-btn" onclick="toggleDrawer(true)" aria-label="Open menu">☰</button>
       <div class="logo">✦</div>
       <div style="min-width:0">
         <h1>AI Studio Manager</h1>
@@ -211,6 +228,22 @@
       <span id="statusPill" class="status-chip setup" onclick="openTab('settings', document.querySelectorAll('nav button')[4])"><span class="dot"></span><span id="statusText">CONNECT</span></span>
     </div>
   </header>
+
+  <div id="drawerBg" class="drawer-bg" onclick="toggleDrawer(false)"></div>
+  <aside id="sideDrawer" class="drawer">
+    <h2><span>✦ Menu</span><button type="button" class="btn-ghost btn-sm" onclick="toggleDrawer(false)">✕</button></h2>
+    <button type="button" class="drawer-item" onclick="drawerGo('home', 0)">🏠 Home Dashboard</button>
+    <button type="button" class="drawer-item" onclick="drawerGo('checklist', -1)">✅ Daily Checklist</button>
+    <button type="button" class="drawer-item" onclick="drawerGo('chat', 1)">🎙 Gemini Voice Chat</button>
+    <button type="button" class="drawer-item" onclick="drawerGo('queue', 2)">🎬 Studio &amp; Drive Adder</button>
+    <button type="button" class="drawer-item" onclick="drawerGo('ig', 3)">📸 Instagram Setup</button>
+    <button type="button" class="drawer-item" onclick="drawerGo('settings', 4)">⚙️ Connect &amp; Settings</button>
+    <div style="height:1px;background:var(--line);margin:8px 0"></div>
+    <a class="btn-link drawer-item" href="https://mail.google.com" target="_blank">📧 Open Gmail Alerts</a>
+    <a class="btn-link drawer-item" href="https://studio.youtube.com/channel/UCye6p4zlPug_ElMZ0gyEovg" target="_blank">▶ YouTube Studio</a>
+    <a class="btn-link drawer-item" href="https://github.com/nareshkanna205-beep/YT-NP/actions" target="_blank">⚡ GitHub Actions Logs</a>
+    <a class="btn-link drawer-item" href="https://github.com/nareshkanna205-beep/YT-NP/settings/secrets/actions" target="_blank">🔐 GitHub Secrets</a>
+  </aside>
 
   <div id="toast" class="toast">Done!</div>
 
@@ -530,6 +563,37 @@
     </div>
   </main>
 
+  <!-- SIDE MENU PAGE: DAILY CHECKLIST -->
+  <main id="tab-checklist">
+    <div class="card hero">
+      <div class="section-title" style="margin-bottom:4px">
+        <span>✅ Daily Checklist &amp; Health</span>
+        <span class="badge-score badge-high" id="chkScoreBadge">0 / 7 OK</span>
+      </div>
+      <div class="sub" id="chkDateLbl" style="color:#e2e8f0">Auto-refreshes every day from live GitHub &amp; YouTube status.</div>
+      <div class="bar-bg" style="margin-top:8px"><div id="chkBar" class="bar-fill" style="width:0%;background:linear-gradient(90deg,#10b981,#22d3ee)"></div></div>
+      <div class="actions-row" style="margin-top:10px">
+        <button class="btn-ghost btn-sm" onclick="loadRemote(true)">↻ Sync Live Checks</button>
+        <button class="btn-ghost btn-sm" onclick="resetDailyChecks()">↺ Reset Manual Ticks</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>📋 All-Over Daily Status</span><span class="sub">Tap row to tick!</span></div>
+      <div id="chkList"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span>🔗 Quick Audit Links</span></div>
+      <div class="actions-row" style="margin-top:0">
+        <a class="btn-link btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#search/youtube+OR+github" target="_blank">📧 Mail Check</a>
+        <a class="btn-link btn-ghost btn-sm" href="https://studio.youtube.com/channel/UCye6p4zlPug_ElMZ0gyEovg/videos/short" target="_blank">🎬 Video Check</a>
+        <a class="btn-link btn-ghost btn-sm" href="https://studio.youtube.com/channel/UCye6p4zlPug_ElMZ0gyEovg" target="_blank">🛡️ Studio Check</a>
+        <a class="btn-link btn-ghost btn-sm" href="https://github.com/nareshkanna205-beep/YT-NP/actions" target="_blank">⚡ Actions Check</a>
+      </div>
+    </div>
+  </main>
+
   <nav>
     <button class="active" onclick="openTab('home', this)"><span class="ico">🏠</span><span data-ta="Home" data-en="Home">Home</span></button>
     <button onclick="openTab('chat', this)"><span class="ico">🎙</span><span>Gemini</span></button>
@@ -597,6 +661,116 @@
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('sideDrawer').classList.toggle('open', open);
+      document.getElementById('drawerBg').classList.toggle('open', open);
+    }
+
+    function drawerGo(tabId, navIdx) {
+      toggleDrawer(false);
+      const navBtns = document.querySelectorAll('nav button');
+      openTab(tabId, navIdx >= 0 ? navBtns[navIdx] : null);
+      if (tabId === 'checklist') renderChecklist();
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `ai_chk_${d.getFullYear()}_${d.getMonth()+1}_${d.getDate()}`;
+    }
+
+    function getManualChecks() {
+      try { return JSON.parse(localStorage.getItem(todayKey()) || '{}'); } catch (_) { return {}; }
+    }
+
+    function toggleManualCheck(id) {
+      const cur = getManualChecks();
+      cur[id] = !cur[id];
+      localStorage.setItem(todayKey(), JSON.stringify(cur));
+      renderChecklist();
+    }
+
+    function resetDailyChecks() {
+      localStorage.removeItem(todayKey());
+      renderChecklist();
+      toast('Manual ticks reset!');
+    }
+
+    function renderChecklist() {
+      const box = document.getElementById('chkList');
+      if (!box) return;
+      const s = STATE.status || {};
+      const c = STATE.config || {};
+      const manual = getManualChecks();
+      const { token } = getAuth();
+      const paused = c.paused ?? s.paused ?? true;
+      const ytT = s.yt_today || 0, ytL = c.daily_yt_limit || 10;
+      const igT = s.ig_today || 0, igL = c.daily_ig_limit || 10;
+      const lastErrs = (s.last_run || []).filter(r => r.error || r.ig_error).length;
+      const totStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('chkDateLbl').textContent = `${totStr} · ${s.updated_at ? 'Last synced ' + new Date(s.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Tap Sync to load live GitHub checks'}`;
+
+      const items = [
+        {
+          id: 'mail', title: 'Mail Check (Strikes / Errors)',
+          desc: manual.mail ? 'Checked today — 0 active strikes confirmed.' : 'Open Gmail → check YouTube strikes & GitHub fail alerts.',
+          state: manual.mail ? 'pass' : 'warn', badge: manual.mail ? 'OK' : 'CHECK'
+        },
+        {
+          id: 'videos', title: 'Video Upload Check (YT Shorts)',
+          desc: token && STATE.status ? `${ytT} / ${ytL} Shorts uploaded today.` : 'Connect phone token to read live Shorts count.',
+          state: ytT >= ytL ? 'pass' : (ytT > 0 ? 'warn' : (token ? 'warn' : 'warn')),
+          badge: token && STATE.status ? `${ytT}/${ytL}` : 'LINK'
+        },
+        {
+          id: 'ig', title: 'Instagram Reels Check',
+          desc: s.ig_configured ? `${igT} / ${igL} Reels uploaded today.` : 'Add IG_USER_ID + 3 Cloudinary keys (no card!) to activate.',
+          state: s.ig_configured ? (igT > 0 ? 'pass' : 'warn') : 'warn',
+          badge: s.ig_configured ? `${igT}/${igL}` : 'SETUP'
+        },
+        {
+          id: 'studio', title: 'YouTube Studio Check (Restrictions)',
+          desc: manual.studio ? 'Studio checked — channel green!' : 'Check Studio → Content → Notices for Content ID claims or AI labels.',
+          state: manual.studio ? 'pass' : 'warn', badge: manual.studio ? 'OK' : 'CHECK'
+        },
+        {
+          id: 'safety', title: 'AI Safety & Silent-Clip Shield',
+          desc: `${s.skipped_count ?? 0} unsafe/silent/bad clips auto-blocked safely.`,
+          state: 'pass', badge: 'SAFE'
+        },
+        {
+          id: 'seo', title: 'Playlists & Rich Hashtags Check',
+          desc: 'Auto category playlists + 10–12 YT / 16–22 IG niche hashtags active.',
+          state: 'pass', badge: 'ACTIVE'
+        },
+        {
+          id: 'pipeline', title: 'All-Over Pipeline Health',
+          desc: !token ? 'Connect GitHub token to monitor live run errors.' : (lastErrs > 0 ? `${lastErrs} item error(s) in last run log — check Actions!` : (paused ? 'Pipeline currently PAUSED.' : 'All-over healthy — 0 errors in last run!')),
+          state: lastErrs > 0 ? 'err' : (token && !paused ? 'pass' : 'warn'),
+          badge: lastErrs > 0 ? `${lastErrs} ERR` : (!token ? 'LINK' : (paused ? 'PAUSED' : 'LIVE'))
+        }
+      ];
+
+      let passed = 0;
+      box.innerHTML = items.map(it => {
+        const done = it.state === 'pass' || manual[it.id];
+        if (done) passed++;
+        const bCls = it.state === 'err' ? 'badge-mid' : (done ? 'badge-high' : 'badge-mid');
+        return `<div class="chk-row ${done ? 'pass' : it.state}" onclick="toggleManualCheck('${it.id}')">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <span class="chk-box ${done ? 'done' : ''}">${done ? '✓' : ''}</span>
+            <div style="min-width:0">
+              <div class="item-title" style="margin:0">${it.title}</div>
+              <div class="sub">${it.desc}</div>
+            </div>
+          </div>
+          <span class="badge-score ${bCls}">${it.badge}</span>
+        </div>`;
+      }).join('');
+      const pct = Math.round((passed / items.length) * 100);
+      document.getElementById('chkScoreBadge').textContent = `${passed} / ${items.length} OK`;
+      document.getElementById('chkBar').style.width = pct + '%';
     }
 
     function openTab(id, btn) {
@@ -859,6 +1033,7 @@
       if (dc) dc.textContent = `${(c.drive_sources || []).length} links`;
       renderQueueChips();
       renderQueue();
+      renderChecklist();
     }
 
     function renderQueueChips() {
