@@ -514,7 +514,7 @@
 
       <label style="display:flex;justify-content:space-between;align-items:center">
         <span>GitHub Token (<code>Contents: R/W</code>)</span>
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:11.5px">Get token →</a>
+        <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=NexoSpark+Dashboard" target="_blank" style="color:#60a5fa;text-decoration:none;font-size:11.5px">Get token →</a>
       </label>
       <div class="input-wrap">
         <input id="cfgToken" type="password" placeholder="github_pat_..." />
@@ -898,7 +898,12 @@
         if (showToastMsg) toast('Live status synced ✅');
       } catch (e) {
         document.getElementById('syncTime').textContent = token ? 'Check token permissions' : 'Tap Connect to link phone';
-        if (token) document.getElementById('settingsMsg').textContent = 'Sync failed: ' + e.message;
+        if (token) {
+          const is404 = String(e.message || '').includes('404');
+          document.getElementById('settingsMsg').textContent = is404
+            ? '❌ HTTP 404: Indha token-ku private YT-NP repo access illai! Mela "Get token →" click panni repo + workflow tick panni pudhu token podunga.'
+            : 'Sync failed: ' + e.message;
+        }
         if (showToastMsg) toast(token ? 'Token check needed' : 'Add token in Connect tab');
       }
       try {
